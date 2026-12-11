@@ -1,0 +1,265 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, stundenlohn } from "@/lib/calc";
+
+/** Live-Beispiele für die Startseiten-Karten — aus den echten Rechenfunktionen
+    berechnet (keine hartcodierten Zahlen), Standardeingaben der Tools. */
+function liveExample(slug: string): { main: string; sub?: string } | null {
+  switch (slug) {
+    case "brutto-netto-rechner-2026": {
+      const netto = bruttoNetto({ brutto: 3500, steuerklasse: "1", kirchensteuer: 0, kinderlos: false }).netto;
+      return { main: `3.500 € brutto → ${fmtEUR(netto)} € netto`, sub: "Berechnung nach aktuellem Stand 2026" };
+    }
+    case "prozentrechner":
+      return { main: `19 % von 250 € = ${fmtEUR(prozentwert(19, 250))} €` };
+    case "mehrwertsteuer-rechner":
+      return { main: `19 % MwSt. auf 100 € = ${fmtEUR(mwst(100, 19, "netto").brutto)} € brutto` };
+    case "arbeitszeitrechner": {
+      const r = arbeitszeit("08:30", "17:00", 30, 8);
+      return { main: `08:30 – 17:00 mit 30 min Pause = ${fmtNum(r.arbeitDezimal, 1)} h` };
+    }
+    case "stundenlohnrechner": {
+      const r = stundenlohn({ monatsbrutto: 3000, wochenstunden: 40, urlaubstage: 30 });
+      return { main: `3.000 € brutto → ${fmtEUR(r.stundenlohn)} €/Std.`, sub: "Bei 40 Std./Woche, 173,33 Std./Monat" };
+    }
+    case "taschenrechner-online": {
+      const v = evalExpr("1234+567-90") ?? 0;
+      return { main: `1.234 + 567 − 90 = ${fmtEUR(v, 0)}` };
+    }
+    default:
+      return null;
+  }
+}
+import { CALCULATORS, SITE, type CalculatorMeta, type FaqItem } from "@/lib/data";
+import { calcBySlug, calcUrl, relatedCalculators } from "@/lib/data";
+import { BookIcon, CalcIcon, CheckIcon, ChevronIcon, FormulaIcon, ShieldIcon } from "./Icons";
+
+function JsonLd({ data }: { data: unknown }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+
+export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.label,
+      ...(it.href ? { item: `${SITE.url}${it.href}` } : {}),
+    })),
+  };
+  return (
+    <>
+      <JsonLd data={ld} />
+      <nav aria-label="Brotkrumen" className="text-xs sm:text-sm">
+        <ol className="flex flex-wrap items-center gap-1.5 text-navy-900/60 dark:text-white/60">
+          {items.map((it, i) => (
+            <li key={i} className="flex items-center gap-1.5">
+              {i > 0 && <span aria-hidden="true">›</span>}
+              {it.href ? (
+                <Link href={it.href} className="font-medium uppercase tracking-wide hover:text-gold-600 dark:hover:text-gold-300">
+                  {it.label}
+                </Link>
+              ) : (
+                <span className="font-medium uppercase tracking-wide text-navy-900 dark:text-white">
+                  {it.label}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  );
+}
+
+export function Faq({ items, id = "faq" }: { items: FaqItem[]; id?: string }) {
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+  return (
+    <section id={id} aria-labelledby={`${id}-titel`}>
+      <JsonLd data={ld} />
+      <h2 id={`${id}-titel`} className="text-2xl font-bold">
+        Häufige Fragen (FAQ)
+      </h2>
+      <div className="mt-4 space-y-3">
+        {items.map((f) => (
+          <details
+            key={f.q}
+            className="group rounded-2xl border border-navy-900/10 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-navy-850"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+              {f.q}
+              <span className="shrink-0 text-gold-600 transition-transform group-open:rotate-180 dark:text-gold-400">
+                <ChevronIcon />
+              </span>
+            </summary>
+            <p className="mt-3 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function RelatedCalculators({ currentSlug, slugs }: { currentSlug: string; slugs?: string[] }) {
+  const related = slugs
+    ? slugs
+        .map((s) => calcBySlug(s))
+        .filter((c): c is CalculatorMeta => Boolean(c))
+    : relatedCalculators(currentSlug);
+  return (
+    <section aria-labelledby="verwandte-titel">
+      <h2 id="verwandte-titel" className="text-2xl font-bold">
+        Verwandte Rechner
+      </h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        {related.map((c: CalculatorMeta) => (
+          <Link
+            key={c.slug}
+            href={calcUrl(c.slug)}
+            className="group flex items-start gap-3 rounded-2xl border border-navy-900/10 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-navy-850"
+          >
+            <span className="text-gold-600 dark:text-gold-400">
+              <CalcIcon slug={c.slug} className="h-8 w-8" />
+            </span>
+            <span>
+              <span className="block font-semibold group-hover:text-gold-600 dark:group-hover:text-gold-300">
+                {c.title}
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-navy-900/65 dark:text-white/65">
+                {c.description}
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function SourcesBlock({
+  sources,
+  reviewerNote,
+}: {
+  sources: { label: string; href?: string }[];
+  reviewerNote?: string;
+}) {
+  return (
+    <section aria-labelledby="quellen-titel" className="rounded-2xl border border-navy-900/10 bg-white p-5 text-sm dark:border-white/10 dark:bg-navy-850">
+      <h2 id="quellen-titel" className="text-base font-bold">
+        Quellen & Prüfung
+      </h2>
+      <ul className="mt-3 space-y-1.5 text-navy-900/75 dark:text-white/75">
+        {sources.map((s) => (
+          <li key={s.label} className="flex items-start gap-2">
+            <span className="mt-0.5 text-gold-600 dark:text-gold-400">
+              <CheckIcon className="h-4 w-4" />
+            </span>
+            {s.href ? (
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-600 dark:hover:text-gold-300">
+                {s.label}
+              </a>
+            ) : (
+              <span>{s.label}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs leading-relaxed text-navy-900/60 dark:text-white/60">
+        Geprüft am {SITE.updated}. {reviewerNote ?? "Alle Angaben ohne Gewähr. Ergebnisse sind unverbindliche Richtwerte."}
+      </p>
+    </section>
+  );
+}
+
+export function TrustPoints() {
+  const points = [
+    { icon: <ShieldIcon className="h-7 w-7" />, title: "Online-Rechner für Alltagsfragen" },
+    { icon: <BookIcon className="h-7 w-7" />, title: "Praxistipps von Experten" },
+    { icon: <FormulaIcon className="h-7 w-7" />, title: "Rechenwege und Formeln inklusive" },
+  ];
+  return (
+    <div className="grid gap-6 sm:grid-cols-3">
+      {points.map((p) => (
+        <div key={p.title} className="flex items-center gap-3">
+          <span className="shrink-0 text-gold-600 dark:text-gold-400">{p.icon}</span>
+          <span className="text-sm font-semibold leading-snug text-navy-900 sm:text-base dark:text-white">{p.title}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
+  const example = liveExample(calc.slug);
+  const isBrutto = calc.slug === "brutto-netto-rechner-2026";
+  return (
+    <Link
+      href={calcUrl(calc.slug)}
+      className="group relative flex flex-col rounded-[20px] border border-navy-900/10 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-navy-850"
+    >
+      {isBrutto && (
+        <span className="absolute -top-3 right-4 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-navy-900 shadow">
+          Beliebt
+        </span>
+      )}
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#4a7fa7] text-white dark:bg-[#4a7fa7] dark:text-white">
+        <CalcIcon slug={calc.slug} className="h-8 w-8" />
+      </span>
+      <span className="mt-4 text-lg font-bold leading-snug group-hover:text-gold-600 dark:group-hover:text-gold-300">
+        {calc.title}
+      </span>
+      <span className="mt-1.5 flex-1 text-sm leading-relaxed text-navy-900/65 dark:text-white/65">
+        {calc.description}
+      </span>
+      {example && (
+        <span className="mt-4 rounded-xl border border-[#b3cfe5] bg-[#f6fafd] px-3 py-2.5 text-sm font-semibold text-navy-900 dark:border-white/15 dark:bg-white/5 dark:text-white">
+          {example.main}
+          {example.sub && (
+            <span className="mt-0.5 block text-xs font-normal text-navy-900/60 dark:text-white/60">
+              {example.sub}
+            </span>
+          )}
+        </span>
+      )}
+      <span className="mt-4 rounded-full bg-navy-850 px-4 py-2.5 text-center text-sm font-bold text-white transition group-hover:bg-navy-800">
+        {isBrutto ? "Jetzt berechnen →" : "Berechnen →"}
+      </span>
+    </Link>
+  );
+}
+
+export function AllCalculatorsGrid() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {CALCULATORS.map((c) => (
+        <CalculatorCard key={c.slug} calc={c} />
+      ))}
+      <Link
+        href="/alle-rechner"
+        className="flex flex-col items-start justify-center rounded-2xl border-2 border-dashed border-gold-500/50 bg-gold-500/5 p-5 transition hover:bg-gold-500/10"
+      >
+        <span className="text-lg font-bold text-gold-600 dark:text-gold-400">Alle Rechner ansehen →</span>
+        <span className="mt-1.5 text-sm text-navy-900/65 dark:text-white/65">
+          Alle {CALCULATORS.length} kostenlosen Rechner auf einen Blick.
+        </span>
+      </Link>
+    </div>
+  );
+}
+
+export type { ReactNode };

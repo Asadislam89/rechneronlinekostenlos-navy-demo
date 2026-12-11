@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (toggle in header). Default: light (Navy Blue demo). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Navy-Blue-Demo (Owner-Palette): #0A1931, #1A3D63, #4A7FA7,
+     #B3CFE5 und #F6FAFD. Die bestehenden Klassennamen (navy-*, gold-*)
+     bleiben, damit alle Komponenten unverändert weiterlaufen. */
+  --color-navy-950: #061222;
+  --color-navy-900: #0a1931;
+  --color-navy-850: #1a3d63;
+  --color-navy-800: #244d78;
+  --color-navy-700: #4a7fa7;
+  --color-navy-600: #4a7fa7;
+  --color-gold-300: #f6fafd;
+  --color-gold-400: #b3cfe5;
+  --color-gold-500: #b3cfe5;
+  --color-gold-600: #4a7fa7;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+:root {
+  --background: #f6fafd;
+  --foreground: #0a1931;
+}
+
+.dark {
+  --background: #0a1931;
+  --foreground: #f6fafd;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Navy-Hero: Verlauf von #0A1931 zu #1A3D63. Im Dark Mode dunkler,
+   damit der Toggle die ganze Seite sichtbar umschaltet. */
+.hero-smaragd {
+  background: linear-gradient(135deg, #0a1931 0%, #1a3d63 100%);
+}
+
+.dark .hero-smaragd {
+  background: linear-gradient(135deg, #061222 0%, #102a47 100%);
+}
+
+/* Dezentes Punkte-Muster für den Hero (kein Foto-Asset nötig). */
+.hero-dots {
+  background-image: radial-gradient(rgba(179, 207, 229, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* German number inputs: keep spinners off for a clean calculator look. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
