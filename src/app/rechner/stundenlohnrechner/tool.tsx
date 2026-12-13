@@ -43,7 +43,7 @@ function Field({
           className="w-full bg-transparent text-lg font-semibold outline-none"
         />
         {suffix && (
-          <span className="shrink-0 text-sm font-semibold text-navy-900/60 dark:text-white/60">
+          <span className="shrink-0 text-sm font-semibold text-navy-900/75 dark:text-white/75">
             {suffix}
           </span>
         )}
@@ -73,8 +73,19 @@ export default function StundenlohnTool() {
   }, [mode, gehaltStr, zeitraum, stundenStr, urlaubStr, nettoStr, lohnStr]);
 
   const out = useMemo(() => {
-    const wochenstunden = Math.max(0, parseDE(stundenStr));
-    const urlaubstage = Math.max(0, parseDE(urlaubStr));
+    const wochenstundenRoh = Math.max(0, parseDE(stundenStr));
+    const wochenstunden = Math.min(168, wochenstundenRoh);
+    const urlaubstageRoh = Math.max(0, parseDE(urlaubStr));
+    const urlaubstage = Math.min(260, urlaubstageRoh);
+    const warnungen: string[] = [];
+    if (wochenstundenRoh > 168)
+      warnungen.push("Mehr als 168 Stunden hat eine Woche nicht — die Wochenstunden wurden auf 168 begrenzt.");
+    if (urlaubstageRoh > 260)
+      warnungen.push("Mehr als 260 Urlaubstage pro Jahr sind nicht plausibel (5-Tage-Woche) — der Wert wurde auf 260 begrenzt.");
+    if (urlaubstage >= 260)
+      warnungen.push("Achtung: Bei 260 Urlaubstagen bleiben 0 Arbeitstage übrig — der effektive Stundenlohn beträgt dann 0,00 €. Bitte Urlaubstage prüfen.");
+    const fmtStd = (n: number) =>
+      n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
     if (mode === "gehalt") {
       const eingegeben = parseDE(gehaltStr);
@@ -89,6 +100,10 @@ export default function StundenlohnTool() {
         };
       }
       const nettoMonat = parseDE(nettoStr);
+      if (nettoMonat > monatsbrutto && nettoMonat > 0)
+        warnungen.push("Achtung: Das Netto-Monatsgehalt ist höher als das Brutto — bitte Eingaben prüfen.");
+      if (zeitraum === "jahr" && nettoMonat > 0)
+        warnungen.push("Hinweis: Das Gehalt ist als Jahreswert eingegeben, das Netto als Monatswert — beide werden auf den Monat umgerechnet.");
       const r = stundenlohn({
         monatsbrutto,
         wochenstunden,
@@ -100,7 +115,8 @@ export default function StundenlohnTool() {
         r,
         monatsbrutto,
         text: `${fmtEUR(r.stundenlohn)} € pro Stunde`,
-        steps: `${fmtEUR(monatsbrutto)} € × 3 ÷ 13 ÷ ${fmtNum(wochenstunden, 0)} Std. = ${fmtEUR(r.stundenlohn)} €/Std. (${fmtNum(r.monatsstunden)} Std./Monat)`,
+        warnungen,
+        steps: `${fmtEUR(monatsbrutto)} € × 3 ÷ 13 ÷ ${fmtStd(wochenstunden)} Std. = ${fmtEUR(r.stundenlohn)} €/Std. (${fmtNum(r.monatsstunden)} Std./Monat)`,
       };
     }
 
@@ -123,7 +139,8 @@ export default function StundenlohnTool() {
       r,
       monatsbrutto: g.monatsbrutto,
       text: `${fmtEUR(g.monatsbrutto)} € brutto pro Monat`,
-      steps: `${fmtEUR(lohn)} €/Std. × ${fmtNum(wochenstunden, 0)} Std. × 13 ÷ 3 = ${fmtEUR(g.monatsbrutto)} €/Monat (${fmtNum(g.monatsstunden)} Std./Monat)`,
+      warnungen,
+      steps: `${fmtEUR(lohn)} €/Std. × ${fmtStd(wochenstunden)} Std. × 13 ÷ 3 = ${fmtEUR(g.monatsbrutto)} €/Monat (${fmtNum(g.monatsstunden)} Std./Monat)`,
     };
   }, [mode, gehaltStr, zeitraum, stundenStr, urlaubStr, nettoStr, lohnStr]);
 
@@ -226,7 +243,7 @@ export default function StundenlohnTool() {
           <p className="text-sm font-semibold text-white">{out.fehler}</p>
         ) : (
           <>
-            <p className="text-sm text-white/60">Ergebnis</p>
+            <p className="text-sm text-white/75">Ergebnis</p>
             {/*
               key an den berechneten Werten: React baut diese Zeilen bei jeder
               Änderung neu auf, damit Rechenweg und Ergebnis nie hinter den
@@ -234,20 +251,26 @@ export default function StundenlohnTool() {
             */}
             <p
               key={`text-${out.text}`}
-              className="mt-1 text-2xl font-extrabold text-[#b3cfe5] sm:text-3xl"
+              className="mt-1 text-2xl font-extrabold text-[#B3CFE5] sm:text-3xl"
             >
               {out.text}
             </p>
             <p key={`steps-${out.steps}`} className="mt-2 text-sm text-white/70">
               Rechenweg: {out.steps}
             </p>
+            {"warnungen" in out &&
+              out.warnungen?.map((w) => (
+                <p key={w} className="mt-2 rounded-lg bg-red-500/20 px-3 py-2 text-sm font-semibold text-red-200">
+                  {w}
+                </p>
+              ))}
           </>
         )}
       </div>
 
       {r && (
         <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10">
-          <h3 className="text-lg font-bold">Aufschlüsselung</h3>
+          <h2 className="text-lg font-bold">Aufschlüsselung</h2>
           <table className="mt-3 w-full text-sm">
             <tbody>
               {row("Stunden im Monat", `${fmtNum(r.monatsstunden)} Std.`)}
@@ -302,11 +325,11 @@ export default function StundenlohnTool() {
           <p className="mt-2 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
             {r.minijob2026
               ? `Minijob-Check: ${fmtEUR(r.monatsbrutto)} € Monatsgehalt liegt innerhalb der Minijob-Grenze 2026 von ${fmtEUR(MINDESTLOHN.minijobGrenze2026, 0)} € — ein Minijob ist möglich.`
-              : r.monatsbrutto <= 2000
+              : r.monatsbrutto <= 2000 && r.abstand2026 >= 0
                 ? `Minijob-Check: ${fmtEUR(r.monatsbrutto)} € liegt über der Minijob-Grenze 2026 von ${fmtEUR(MINDESTLOHN.minijobGrenze2026, 0)} €, aber im Übergangsbereich (Midijob) bis 2.000 €.`
                 : `Minijob-Check: ${fmtEUR(r.monatsbrutto)} € liegt über der Minijob-Grenze 2026 von ${fmtEUR(MINDESTLOHN.minijobGrenze2026, 0)} € — kein Minijob, sondern eine reguläre sozialversicherungspflichtige Beschäftigung.`}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-navy-900/55 dark:text-white/55">
+          <p className="mt-2 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
             Bei Mindestlohn {fmtEUR(MINDESTLOHN.jahr2026)} € entsprechen{" "}
             {fmtEUR(MINDESTLOHN.minijobGrenze2026, 0)} € etwa{" "}
             {fmtNum(r.minijobMaxStunden, 1)} Stunden im Monat (ca. 10

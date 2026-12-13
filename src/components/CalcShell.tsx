@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, stundenlohn } from "@/lib/calc";
+import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, rentenSchaetzung, stundenlohn } from "@/lib/calc";
 
 /** Live-Beispiele für die Startseiten-Karten — aus den echten Rechenfunktionen
     berechnet (keine hartcodierten Zahlen), Standardeingaben der Tools. */
@@ -8,7 +8,7 @@ function liveExample(slug: string): { main: string; sub?: string } | null {
   switch (slug) {
     case "brutto-netto-rechner-2026": {
       const netto = bruttoNetto({ brutto: 3500, steuerklasse: "1", kirchensteuer: 0, kinderlos: false }).netto;
-      return { main: `3.500 € brutto → ${fmtEUR(netto)} € netto`, sub: "Berechnung nach aktuellem Stand 2026" };
+      return { main: `3.500 € brutto → ${fmtEUR(netto)} € netto`, sub: "Steuerklasse I · amtlicher Programmablaufplan 2026" };
     }
     case "prozentrechner":
       return { main: `19 % von 250 € = ${fmtEUR(prozentwert(19, 250))} €` };
@@ -21,6 +21,10 @@ function liveExample(slug: string): { main: string; sub?: string } | null {
     case "stundenlohnrechner": {
       const r = stundenlohn({ monatsbrutto: 3000, wochenstunden: 40, urlaubstage: 30 });
       return { main: `3.000 € brutto → ${fmtEUR(r.stundenlohn)} €/Std.`, sub: "Bei 40 Std./Woche, 173,33 Std./Monat" };
+    }
+    case "rentenrechner": {
+      const r = rentenSchaetzung({ geburtsjahr: 1986, bisherigeBeitragsjahre: 15, monatsbrutto: 3500, wunschalter: 67, kinderlos: false, heuteJahr: 2026 });
+      return { main: `3.500 € brutto → ca. ${fmtEUR(r.bruttoWunsch)} € Rente`, sub: "Schätzung mit 67, Rentenwert 42,52 €" };
     }
     case "taschenrechner-online": {
       const v = evalExpr("1234+567-90") ?? 0;
@@ -58,7 +62,7 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
     <>
       <JsonLd data={ld} />
       <nav aria-label="Brotkrumen" className="text-xs sm:text-sm">
-        <ol className="flex flex-wrap items-center gap-1.5 text-navy-900/60 dark:text-white/60">
+        <ol className="flex flex-wrap items-center gap-1.5 text-navy-900/75 dark:text-white/75">
           {items.map((it, i) => (
             <li key={i} className="flex items-center gap-1.5">
               {i > 0 && <span aria-hidden="true">›</span>}
@@ -140,7 +144,7 @@ export function RelatedCalculators({ currentSlug, slugs }: { currentSlug: string
               <span className="block font-semibold group-hover:text-gold-600 dark:group-hover:text-gold-300">
                 {c.title}
               </span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-navy-900/65 dark:text-white/65">
+              <span className="mt-0.5 block text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
                 {c.description}
               </span>
             </span>
@@ -179,7 +183,7 @@ export function SourcesBlock({
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs leading-relaxed text-navy-900/60 dark:text-white/60">
+      <p className="mt-3 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
         Geprüft am {SITE.updated}. {reviewerNote ?? "Alle Angaben ohne Gewähr. Ergebnisse sind unverbindliche Richtwerte."}
       </p>
     </section>
@@ -189,7 +193,7 @@ export function SourcesBlock({
 export function TrustPoints() {
   const points = [
     { icon: <ShieldIcon className="h-7 w-7" />, title: "Online-Rechner für Alltagsfragen" },
-    { icon: <BookIcon className="h-7 w-7" />, title: "Praxistipps von Experten" },
+    { icon: <BookIcon className="h-7 w-7" />, title: "Anleitungen mit Beispielen" },
     { icon: <FormulaIcon className="h-7 w-7" />, title: "Rechenwege und Formeln inklusive" },
   ];
   return (
@@ -212,25 +216,20 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
       href={calcUrl(calc.slug)}
       className="group relative flex flex-col rounded-[20px] border border-navy-900/10 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-navy-850"
     >
-      {isBrutto && (
-        <span className="absolute -top-3 right-4 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-navy-900 shadow">
-          Beliebt
-        </span>
-      )}
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#4a7fa7] text-white dark:bg-[#4a7fa7] dark:text-white">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400">
         <CalcIcon slug={calc.slug} className="h-8 w-8" />
       </span>
       <span className="mt-4 text-lg font-bold leading-snug group-hover:text-gold-600 dark:group-hover:text-gold-300">
         {calc.title}
       </span>
-      <span className="mt-1.5 flex-1 text-sm leading-relaxed text-navy-900/65 dark:text-white/65">
+      <span className="mt-1.5 flex-1 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
         {calc.description}
       </span>
       {example && (
-        <span className="mt-4 rounded-xl border border-[#b3cfe5] bg-[#f6fafd] px-3 py-2.5 text-sm font-semibold text-navy-900 dark:border-white/15 dark:bg-white/5 dark:text-white">
+        <span className="mt-4 rounded-xl bg-[#EAF2FA] px-3 py-2.5 text-sm font-semibold text-navy-900 dark:bg-white/5 dark:text-white">
           {example.main}
           {example.sub && (
-            <span className="mt-0.5 block text-xs font-normal text-navy-900/60 dark:text-white/60">
+            <span className="mt-0.5 block text-xs font-normal text-navy-900/75 dark:text-white/75">
               {example.sub}
             </span>
           )}
@@ -243,21 +242,23 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
   );
 }
 
-export function AllCalculatorsGrid() {
+export function AllCalculatorsGrid({ hideAllLink = false }: { hideAllLink?: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {CALCULATORS.map((c) => (
         <CalculatorCard key={c.slug} calc={c} />
       ))}
+      {!hideAllLink && (
       <Link
         href="/alle-rechner"
         className="flex flex-col items-start justify-center rounded-2xl border-2 border-dashed border-gold-500/50 bg-gold-500/5 p-5 transition hover:bg-gold-500/10"
       >
         <span className="text-lg font-bold text-gold-600 dark:text-gold-400">Alle Rechner ansehen →</span>
-        <span className="mt-1.5 text-sm text-navy-900/65 dark:text-white/65">
+        <span className="mt-1.5 text-sm text-navy-900/75 dark:text-white/75">
           Alle {CALCULATORS.length} kostenlosen Rechner auf einen Blick.
         </span>
       </Link>
+      )}
     </div>
   );
 }

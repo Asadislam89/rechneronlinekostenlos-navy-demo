@@ -90,7 +90,9 @@ export default function MwstTool() {
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
         {!result ? (
           <p className="text-sm text-navy-900/70 dark:text-white/70">
-            Bitte geben Sie einen Betrag über 0 € ein.
+            {betrag < 0
+              ? "Achtung: Negative Beträge sind hier nicht sinnvoll — bitte einen Betrag über 0 € eingeben."
+              : "Bitte geben Sie einen Betrag über 0 € ein."}
           </p>
         ) : (
           <>
@@ -99,7 +101,7 @@ export default function MwstTool() {
               Satzwechsel neu auf, damit sie nie den alten Satz zeigt
               (live: Überschrift blieb bei 19 %, obwohl 7 % gewählt war).
             */}
-            <h3 key={`satz-${satz}`} className="text-lg font-bold">Ihr Ergebnis ({satz} % MwSt.)</h3>
+            <h2 key={`satz-${satz}`} className="text-lg font-bold">Ihr Ergebnis ({satz} % MwSt.)</h2>
             <table className="mt-3 w-full text-sm">
               <tbody>
                 {row("Nettobetrag", `${fmtEUR(result.netto)} €`)}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import TaschenrechnerTool from "./tool";
 import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/CalcShell";
-import { FAQ_TASCHENRECHNER, SITE } from "@/lib/data";
+import { FAQ_TASCHENRECHNER, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Taschenrechner online — kostenlos, ohne App",
@@ -9,10 +9,7 @@ export const metadata: Metadata = {
     "Kostenloser Taschenrechner online: Grundrechenarten, Prozent, Wurzel und Quadrat — direkt im Browser, ohne App und ohne Installation. Auch per Tastatur bedienbar.",
   keywords: ["taschenrechner online", "rechner online", "taschenrechner kostenlos", "online rechner"],
   alternates: { canonical: `${SITE.url}/rechner/taschenrechner-online` },
-  openGraph: {
-    title: "Taschenrechner online — kostenlos, ohne App",
-    description: "Grundrechenarten, Prozent, Wurzel und Quadrat — direkt im Browser, ohne App. Kostenlos, sofort, ohne Anmeldung.",
-  },
+  ...socialMeta("/rechner/taschenrechner-online", "Taschenrechner online — kostenlos, ohne App", "Grundrechenarten, Prozent, Wurzel und Quadrat — direkt im Browser, ohne App. Kostenlos, sofort, ohne Anmeldung."),
 };
 
 const FUNKTIONEN: [string, string, string][] = [
@@ -69,8 +66,9 @@ export default function Page() {
             So funktioniert der Taschenrechner
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
-            Klicken Sie auf die Ziffern und Rechenzeichen oder tippen Sie direkt
-            mit der Tastatur. Der Taschenrechner beherrscht Addition, Subtraktion,
+            Klicken Sie auf die Ziffern und Rechenzeichen — oder einmal in den
+            Taschenrechner und dann direkt mit der Tastatur tippen (in
+            Suchfeldern tippen Sie normal weiter). Der Taschenrechner beherrscht Addition, Subtraktion,
             Multiplikation und Division sowie Prozent (%), Wurzel (√), Quadrat
             (x²), Kehrwert (1/x) und Modulo (mod). Dezimalzahlen geben Sie mit
             Komma ein; die Anzeige verwendet das deutsche Zahlenformat mit Komma.

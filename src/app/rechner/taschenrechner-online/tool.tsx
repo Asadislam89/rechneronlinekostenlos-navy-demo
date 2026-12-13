@@ -45,6 +45,8 @@ export default function TaschenrechnerTool() {
   const [error, setError] = useState(false);
   const { bump } = useSession();
   const firstCalc = useRef(true);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const hovered = useRef(false);
 
   const calc = useCallback((e: string): number | null => {
     if (e === "") return null;
@@ -54,8 +56,8 @@ export default function TaschenrechnerTool() {
   const equals = useCallback(() => {
     const v = calc(expr);
     if (v === null) {
+      // Eingabe stehen lassen, damit sie korrigiert werden kann
       setError(true);
-      setExpr("");
       return;
     }
     const rounded = Math.round(v * 1e10) / 1e10;
@@ -89,8 +91,10 @@ export default function TaschenrechnerTool() {
         setExpr(String(Math.round(r * 1e10) / 1e10));
         return;
       }
-      if (value === "%" && expr !== "" && !/[+\-*/%]$/.test(expr)) {
-        // Prozent-Taste: aktuellen Wert durch 100 teilen (wie auf der bisherigen Website)
+      if (value === "%") {
+        // Prozent (Taste UND Tastatur gleich): aktuellen Wert durch 100
+        // teilen. Echtes Modulo gibt es nur über die mod-Taste.
+        if (expr === "" || /[+\-*/%]$/.test(expr)) return;
         const v = calc(expr);
         if (v !== null) {
           setExpr(String(Math.round((v / 100) * 1e10) / 1e10));
@@ -115,9 +119,22 @@ export default function TaschenrechnerTool() {
     [calc, equals, expr],
   );
 
-  // Tastatur-Support
+  // Tastatur-Support — NUR wenn der Taschenrechner aktiv ist (Fokus
+  // darin oder Maus darüber) und nie in Eingabefeldern (z. B. Suche).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const focusInside = boxRef.current?.contains(document.activeElement);
+      if (!focusInside && !hovered.current) return;
       const k = e.key;
       if (/[0-9]/.test(k)) {
         press(k);
@@ -143,9 +160,14 @@ export default function TaschenrechnerTool() {
   }, [press]);
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-navy-850">
+    <div
+      ref={boxRef}
+      onMouseEnter={() => (hovered.current = true)}
+      onMouseLeave={() => (hovered.current = false)}
+      className="mx-auto max-w-md rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-navy-850"
+    >
       <div
-        className="rounded-xl bg-navy-900 px-4 py-4 text-right text-3xl font-bold text-white dark:bg-navy-950"
+        className="break-all rounded-xl bg-navy-900 px-4 py-4 text-right text-3xl font-bold text-white dark:bg-navy-950"
         aria-live="polite"
         aria-label="Anzeige"
       >
@@ -155,8 +177,9 @@ export default function TaschenrechnerTool() {
           formatDisplay(expr)
         )}
       </div>
-      <p className="mt-2 text-right text-xs text-navy-900/50 dark:text-white/50">
-        Tipp: Sie können auch mit der Tastatur rechnen — Ziffern, +, −, *, /,
+      <p className="mt-2 text-right text-xs text-navy-900/75 dark:text-white/75">
+        Tipp: Einmal in den Taschenrechner klicken (oder Maus darüber
+        halten), dann geht auch die Tastatur: Ziffern, +, −, *, /, %,
         Komma und Enter für =.
       </p>
       <div className="mt-4 grid grid-cols-4 gap-2">
@@ -180,7 +203,7 @@ export default function TaschenrechnerTool() {
           </button>
         ))}
       </div>
-      <p className="mt-4 text-center text-xs text-navy-900/50 dark:text-white/50">
+      <p className="mt-4 text-center text-xs text-navy-900/75 dark:text-white/75">
         Alle Berechnungen laufen ausschließlich in Ihrem Browser.
       </p>
     </div>

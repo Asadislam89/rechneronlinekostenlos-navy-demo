@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/CalcShell";
-import { SITE } from "@/lib/data";
+import { SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Datenschutzerklärung",
   description:
     "Datenschutzerklärung von RechnerOnlineKostenlos — welche Daten wir erfassen, wofür wir sie nutzen und welche Rechte Sie haben.",
   alternates: { canonical: `${SITE.url}/datenschutzerklaerung` },
+  ...socialMeta("/datenschutzerklaerung", "Datenschutzerklärung", "Datenschutzerklärung von RechnerOnlineKostenlos — welche Daten wir erfassen, wofür wir sie nutzen und welche Rechte Sie haben."),
 };
 
 export default function Page() {
@@ -105,19 +106,61 @@ export default function Page() {
             3. Cookies und lokale Speicherung
           </h2>
           <p className="mt-2">
-            Diese Website verwendet nur technisch notwendige Speicherung: Ihre
-            Cookie-Auswahl und Ihr gewähltes Farbschema (hell/dunkel) werden
-            lokal in Ihrem Browser (localStorage) gespeichert. Es werden keine
-            Tracking-Cookies gesetzt und keine Daten an Werbenetzwerke
-            gesendet. Statistik- und Marketing-Cookies sind derzeit nicht im
-            Einsatz; sollten sie künftig eingesetzt werden, fragen wir vorher
-            Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).
+            Diese Website setzt keine Cookies — auch keine Tracking-Cookies —
+            und sendet keine Daten an Werbenetzwerke. Nur zwei Einstellungen
+            werden lokal in Ihrem Browser gespeichert (localStorage): Ihr
+            gewähltes Farbschema (hell/dunkel) und der Vermerk, dass Sie den
+            Hinweis zur lokalen Speicherung gesehen haben. Diese Daten
+            verlassen Ihr Gerät nicht. Über den Link „Einstellungen
+            zurücksetzen“ in der Fußzeile können Sie sie jederzeit löschen;
+            der Hinweis erscheint dann erneut. Sollten künftig Statistik- oder
+            Marketing-Dienste eingesetzt werden, fragen wir vorher Ihre
+            Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).
+          </p>
+          <p className="mt-2">
+            Der Hilfe-Assistent (Chat-Schaltfläche unten rechts) kann Ihre
+            Fragen zur Beantwortung an einen KI-Dienst senden: Die von Ihnen
+            eingegebene Frage und die letzten Nachrichten des laufenden Chats
+            werden dann an Anthropic (USA) übermittelt, damit dort eine
+            Antwort erstellt wird. Wir selbst speichern Ihre Fragen nicht,
+            werten sie nicht aus und setzen dafür keine Cookies. Bitte
+            schreiben Sie keine persönlichen Daten (z. B. Name, Adresse,
+            Steuer-ID oder Bankdaten) in den Chat. Ist der KI-Dienst nicht
+            verfügbar, antwortet der Assistent mit fest hinterlegten
+            Antworten direkt in Ihrem Browser, ohne dass Ihre Frage gesendet
+            wird. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Beantwortung
+            Ihrer Anfrage); die Übermittlung in die USA erfolgt auf Grundlage
+            von Art. 44 ff. DSGVO. Alle Berechnungen der Rechner laufen
+            weiterhin ausschließlich in Ihrem Browser; Ihre Rechner-Eingaben
+            werden nicht gesendet.
           </p>
         </section>
 
         <section>
           <h2 className="text-lg font-bold text-navy-900 dark:text-white">
-            4. Ihre Rechte und Beschwerderecht
+            4. Kontaktaufnahme und Speicherdauer
+          </h2>
+          <p className="mt-2">
+            Das Kontaktformular öffnet Ihr E-Mail-Programm (mailto); die
+            Nachricht wird erst durch Sie versendet und bei uns nicht über ein
+            Webformular gespeichert. Unsere Kontaktadresse ist ein
+            Gmail-Postfach (Google); Ihre E-Mail wird daher von Google
+            verarbeitet, wobei eine Übermittlung in die USA möglich ist. Google
+            ist nach dem EU-U.S. Data Privacy Framework zertifiziert. E-Mails,
+            die Sie uns senden, speichern wir nur so lange, wie es zur
+            Bearbeitung Ihres Anliegens nötig ist, und löschen sie danach,
+            sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+            Server-Logfiles (u. a. IP-Adresse, Zeitpunkt, aufgerufene Seite)
+            entstehen nur beim Hosting-Anbieter (siehe Abschnitt 2); wir selbst
+            haben darauf keinen Zugriff, werten sie nicht aus und speichern
+            keine eigenen Logfiles. Der Anbieter löscht seine Logfiles nach
+            seinen eigenen Aufbewahrungsfristen.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-navy-900 dark:text-white">
+            5. Ihre Rechte und Beschwerderecht
           </h2>
           <p className="mt-2">
             Sie haben das Recht auf Auskunft, Berichtigung, Löschung,
@@ -137,7 +180,7 @@ export default function Page() {
           </p>
         </section>
 
-        <p className="text-xs text-navy-900/55 dark:text-white/55">
+        <p className="text-xs text-navy-900/75 dark:text-white/75">
           Stand: {SITE.updated}
         </p>
       </div>

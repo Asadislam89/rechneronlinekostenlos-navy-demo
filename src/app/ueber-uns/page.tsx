@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/CalcShell";
-import { CALCULATORS, SITE } from "@/lib/data";
+import { CALCULATORS, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Über uns",
   description:
     "Über RechnerOnlineKostenlos — kostenlose Online-Rechner für den Alltag, direkt im Browser, ohne Anmeldung.",
   alternates: { canonical: `${SITE.url}/ueber-uns` },
+  ...socialMeta("/ueber-uns", "Über uns", "Über RechnerOnlineKostenlos — kostenlose Online-Rechner für den Alltag, direkt im Browser, ohne Anmeldung."),
 };
 
 export default function Page() {

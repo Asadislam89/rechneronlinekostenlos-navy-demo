@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/CalcShell";
-import { SITE } from "@/lib/data";
+import { SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Kontakt",
   description:
     "Kontakt zu RechnerOnlineKostenlos — Fragen zu einem Rechner, Fehler melden oder einen neuen Rechner vorschlagen.",
   alternates: { canonical: `${SITE.url}/kontakt` },
+  ...socialMeta("/kontakt", "Kontakt", "Kontakt zu RechnerOnlineKostenlos — Fragen zu einem Rechner, Fehler melden oder einen neuen Rechner vorschlagen."),
 };
 
 export default function Page() {
@@ -57,6 +58,7 @@ export default function Page() {
             <input
               type="text"
               name="Name"
+              autoComplete="name"
               required
               className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
             />
@@ -66,6 +68,7 @@ export default function Page() {
             <input
               type="email"
               name="E-Mail"
+              autoComplete="email"
               required
               className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
             />
@@ -93,11 +96,11 @@ export default function Page() {
           </label>
           <button
             type="submit"
-            className="rounded-full bg-navy-850 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-navy-800"
+            className="min-h-11 rounded-full bg-navy-850 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-navy-800"
           >
             E-Mail senden
           </button>
-          <p className="text-xs leading-relaxed text-navy-900/55 dark:text-white/55">
+          <p className="text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
             Hinweis: Das Formular sendet Ihre Nachricht über Ihr eigenes
             E-Mail-Programm. Ihre Angaben werden nicht auf dieser Website
             gespeichert.

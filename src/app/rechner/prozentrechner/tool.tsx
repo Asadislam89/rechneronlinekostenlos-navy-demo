@@ -6,6 +6,11 @@ import { useSession } from "@/components/Providers";
 
 type Mode = "wert" | "satz" | "grund" | "rabatt";
 
+/** Prozentzahl ehrlich anzeigen: 19,5 bleibt 19,5 (nicht gerundet 20). */
+function fmtPct(n: number): string {
+  return n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
 const MODES: { value: Mode; label: string }[] = [
   { value: "wert", label: "1. Prozentwert berechnen" },
   { value: "satz", label: "2. Prozentsatz berechnen" },
@@ -26,7 +31,7 @@ function Field({ label, value, onChange, suffix }: { label: string; value: strin
           aria-label={label}
           className="w-full bg-transparent text-lg font-semibold outline-none"
         />
-        {suffix && <span className="text-sm font-semibold text-navy-900/60 dark:text-white/60">{suffix}</span>}
+        {suffix && <span className="text-sm font-semibold text-navy-900/75 dark:text-white/75">{suffix}</span>}
       </span>
     </label>
   );
@@ -57,8 +62,9 @@ export default function ProzentTool() {
       const pv = parseDE(p);
       const gv = parseDE(g);
       return {
-        text: `${fmtEUR(pv, 0)} % von ${fmtEUR(gv)} € = ${fmtEUR(prozentwert(pv, gv))} €`,
-        steps: `W = G × p / 100 = ${fmtEUR(gv)} × ${fmtEUR(pv, 0)} / 100 = ${fmtEUR(prozentwert(pv, gv))} €`,
+        text: `${fmtPct(pv)} % von ${fmtEUR(gv)} € = ${fmtEUR(prozentwert(pv, gv))} €`,
+        warn: pv < 0 || gv < 0 ? "Achtung: Negative Eingaben — bitte prüfen." : undefined,
+        steps: `W = G × p / 100 = ${fmtEUR(gv)} × ${fmtPct(pv)} / 100 = ${fmtEUR(prozentwert(pv, gv))} €`,
       };
     }
     if (mode === "satz") {
@@ -66,7 +72,8 @@ export default function ProzentTool() {
       const gv = parseDE(g);
       return {
         text: gv === 0 ? "Bitte Grundwert größer als 0 eingeben." : `${fmtEUR(wv)} € von ${fmtEUR(gv)} € = ${fmtEUR(prozentsatz(wv, gv))} %`,
-        steps: `p = W / G × 100 = ${fmtEUR(wv)} / ${fmtEUR(gv)} × 100 = ${fmtEUR(prozentsatz(wv, gv))} %`,
+        warn: wv < 0 || gv < 0 ? "Achtung: Negative Eingaben — bitte prüfen." : undefined,
+        steps: gv === 0 ? "Durch 0 kann nicht geteilt werden." : `p = W / G × 100 = ${fmtEUR(wv)} / ${fmtEUR(gv)} × 100 = ${fmtEUR(prozentsatz(wv, gv))} %`,
       };
     }
     if (mode === "grund") {
@@ -74,7 +81,8 @@ export default function ProzentTool() {
       const pv = parseDE(p);
       return {
         text: pv === 0 ? "Bitte Prozentsatz größer als 0 eingeben." : `Grundwert = ${fmtEUR(grundwert(wv, pv))} €`,
-        steps: `G = W × 100 / p = ${fmtEUR(wv)} × 100 / ${fmtEUR(pv, 0)} = ${fmtEUR(grundwert(wv, pv))} €`,
+        warn: wv < 0 || pv < 0 ? "Achtung: Negative Eingaben — bitte prüfen." : undefined,
+        steps: pv === 0 ? "Durch 0 kann nicht geteilt werden." : `G = W × 100 / p = ${fmtEUR(wv)} × 100 / ${fmtPct(pv)} = ${fmtEUR(grundwert(wv, pv))} €`,
       };
     }
     const pr = parseDE(preis);
@@ -82,10 +90,16 @@ export default function ProzentTool() {
     const neu = rabattPreis(pr, r, art);
     return {
       text: `Neuer Preis: ${fmtEUR(neu)} € (Differenz: ${fmtEUR(Math.abs(neu - pr))} €)`,
+      warn:
+        art === "minus" && r > 100
+          ? "Achtung: Ein Rabatt über 100 % ergibt einen negativen Preis — bitte Eingabe prüfen."
+          : pr < 0 || r < 0
+            ? "Achtung: Negative Eingaben — bitte prüfen."
+            : undefined,
       steps:
         art === "minus"
-          ? `Neuer Preis = ${fmtEUR(pr)} × (1 − ${fmtEUR(r, 0)} / 100) = ${fmtEUR(neu)} €`
-          : `Neuer Preis = ${fmtEUR(pr)} × (1 + ${fmtEUR(r, 0)} / 100) = ${fmtEUR(neu)} €`,
+          ? `Neuer Preis = ${fmtEUR(pr)} × (1 − ${fmtPct(r)} / 100) = ${fmtEUR(neu)} €`
+          : `Neuer Preis = ${fmtEUR(pr)} × (1 + ${fmtPct(r)} / 100) = ${fmtEUR(neu)} €`,
     };
   }, [mode, p, g, w, preis, rabatt, art]);
 
@@ -147,14 +161,17 @@ export default function ProzentTool() {
       </div>
 
       <div className="mt-6 rounded-2xl bg-navy-900 p-5 text-white dark:bg-navy-950" aria-live="polite">
-        <p className="text-sm text-white/60">Ergebnis</p>
+        <p className="text-sm text-white/75">Ergebnis</p>
         {/*
           key an den berechneten Werten: React baut diese Zeilen bei jeder
           Änderung neu auf, damit Rechenweg und Ergebnis nie hinter den
           Eingaben zurückbleiben (live beobachteter Anzeigefehler).
         */}
-        <p key={`text-${out.text}`} className="mt-1 text-2xl font-extrabold text-[#b3cfe5] sm:text-3xl">{out.text}</p>
+        <p key={`text-${out.text}`} className="mt-1 text-2xl font-extrabold text-[#B3CFE5] sm:text-3xl">{out.text}</p>
         <p key={`steps-${out.steps}`} className="mt-2 text-sm text-white/70">Rechenweg: {out.steps}</p>
+        {"warn" in out && out.warn && (
+          <p className="mt-2 rounded-lg bg-red-500/20 px-3 py-2 text-sm font-semibold text-red-200">{out.warn}</p>
+        )}
       </div>
     </div>
   );

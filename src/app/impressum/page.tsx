@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/CalcShell";
-import { SITE } from "@/lib/data";
+import { SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Impressum",
   description: "Impressum von RechnerOnlineKostenlos — Angaben gemäß § 5 DDG.",
   alternates: { canonical: `${SITE.url}/impressum` },
+  ...socialMeta("/impressum", "Impressum", "Impressum von RechnerOnlineKostenlos — Angaben gemäß § 5 DDG."),
 };
 
 export default function Page() {
@@ -39,23 +40,6 @@ export default function Page() {
             {SITE.inhaber}
             <br />
             {SITE.adresse}
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-lg font-bold text-navy-900 dark:text-white">EU-Streitschlichtung</h2>
-          <p className="mt-2">
-            Die Europäische Kommission stellt eine Plattform zur
-            Online-Streitbeilegung (OS) bereit:{" "}
-            <a
-              href="https://ec.europa.eu/consumers/odr/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-gold-600 dark:hover:text-gold-300"
-            >
-              https://ec.europa.eu/consumers/odr/
-            </a>
-            . Unsere E-Mail-Adresse finden Sie oben im Impressum.
           </p>
         </section>
 

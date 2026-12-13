@@ -74,7 +74,7 @@ export function SearchBox({
           }}
           placeholder={placeholder}
           aria-label="Rechner suchen"
-          className="w-full bg-transparent text-sm text-navy-900 outline-none placeholder:text-navy-900/50"
+          className="w-full bg-transparent text-sm text-navy-900 outline-none placeholder:text-navy-900/70"
         />
         {q && (
           <button
@@ -90,7 +90,7 @@ export function SearchBox({
           <button
             type="button"
             onClick={() => results.length > 0 && go(`/rechner/${results[0].slug}`)}
-            className="shrink-0 rounded-full bg-[#4a7fa7] px-5 py-1.5 text-sm font-bold text-white transition hover:bg-navy-850"
+            className="shrink-0 rounded-full bg-navy-850 px-5 py-1.5 text-sm font-bold text-white transition hover:bg-navy-800"
           >
             Suchen
           </button>
@@ -117,7 +117,7 @@ export function SearchBox({
                   <span className="block text-sm font-semibold text-navy-900 dark:text-white">
                     {c.title}
                   </span>
-                  <span className="block text-xs text-navy-900/60 dark:text-white/60">
+                  <span className="block text-xs text-navy-900/75 dark:text-white/75">
                     {c.description}
                   </span>
                 </span>
@@ -143,11 +143,11 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-navy-900/95 text-white backdrop-blur dark:bg-navy-950/95">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1.5 px-3 min-[420px]:gap-2 sm:gap-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="RechnerOnlineKostenlos — Startseite">
           <LogoIcon className="h-8 w-8" />
-          <span className="text-sm font-bold tracking-tight sm:text-lg">
-            RechnerOnlineKostenlos<span className="text-gold-400">.com</span>
+          <span className="text-[13px] font-bold tracking-tight min-[420px]:text-sm sm:text-lg">
+            RechnerOnlineKostenlos<span className="hidden text-gold-400 min-[420px]:inline">.com</span>
           </span>
         </Link>
 
@@ -163,7 +163,7 @@ export default function Header() {
           <SearchBox placeholder="Suche…" />
         </div>
 
-        <span className="ml-auto hidden rounded-full bg-[#b3cfe5] px-3.5 py-1.5 text-xs font-bold text-[#0a1931] md:ml-0 lg:inline-block">
+        <span className="ml-auto hidden rounded-full bg-navy-850 px-3.5 py-1.5 text-xs font-bold text-white md:ml-0 lg:inline-block">
           ohne Anmeldung
         </span>
 
@@ -172,7 +172,7 @@ export default function Header() {
           onClick={() => setIsDark(toggleTheme() === "dark")}
           aria-label={isDark ? "Helle Ansicht einschalten" : "Dunkle Ansicht einschalten"}
           title={isDark ? "Helle Ansicht" : "Dunkle Ansicht"}
-          className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-400/60 text-gold-300 transition hover:bg-gold-400/10 md:ml-0"
+          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-400/60 text-gold-300 transition hover:bg-gold-400/10 md:ml-0"
         >
           <SunMoonIcon className="h-5 w-5" />
         </button>
@@ -182,7 +182,7 @@ export default function Header() {
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10 lg:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10 lg:hidden"
         >
           {menuOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
@@ -199,7 +199,7 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10"
+                className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10"
               >
                 {item.label}
               </Link>

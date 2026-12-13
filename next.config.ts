@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // www -> Apex (kanonische Domain ohne www)
+        source: "/:path*",
+        has: [{ type: "host", value: "www.rechneronlinekostenlos.com" }],
+        destination: "https://rechneronlinekostenlos.com/:path*",
+        permanent: true,
+      },
+      {
         source: "/rechner/brutto-netto-rechner",
         destination: "/rechner/brutto-netto-rechner-2026",
         permanent: true,

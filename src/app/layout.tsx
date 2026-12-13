@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBar from "@/components/CookieBar";
+import HilfeChat from "@/components/HilfeChat";
 import { SessionProvider } from "@/components/Providers";
 import { SITE } from "@/lib/data";
 
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | RechnerOnlineKostenlos",
   },
   description:
-    "Kostenlose Online-Rechner: Brutto-Netto, Prozent, Mehrwertsteuer, Arbeitszeit und Taschenrechner — schnell, genau und ohne Anmeldung, direkt im Browser.",
+    "Kostenlose Online-Rechner: Brutto-Netto, Stundenlohn, Rente, Prozent, Mehrwertsteuer, Arbeitszeit und Taschenrechner — kostenlos und ohne Anmeldung, direkt im Browser.",
   keywords: [
     "Online Rechner",
     "Brutto Netto Rechner",
@@ -34,7 +35,12 @@ export const metadata: Metadata = {
     "Taschenrechner online",
   ],
   authors: [{ name: SITE.inhaber }],
-  robots: { index: true, follow: true },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  // NAVY-DEMO: Vorschau nicht indexieren
+  robots: { index: false, follow: false },
   openGraph: {
     type: "website",
     locale: "de_DE",
@@ -49,15 +55,22 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "RechnerOnlineKostenlos — Kostenlose Online-Rechner für Deutschland",
+    description:
+      "Kostenlose Online-Rechner für Gehalt, Rente, Prozent, MwSt. und Zeit — ohne Anmeldung, direkt im Browser.",
+    images: [`${SITE.url}/og-image.png`],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a1931",
+  themeColor: "#101D3C",
 };
 
-/** Theme vor dem ersten Paint setzen (kein Flackern). Standard: hell (Navy Blue Demo). */
+/** Theme vor dem ersten Paint setzen (kein Flackern). Standard: hell (Navy-Demo). */
 const themeScript = `(function(){try{var t=localStorage.getItem('rok-theme');if(t==='dark'){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){document.documentElement.classList.remove('dark')}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -66,12 +79,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-full flex-col bg-[#f6fafd] text-navy-900 dark:bg-navy-900 dark:text-white">
+      <body className="flex min-h-full flex-col bg-[#e9f1e9] text-navy-900 dark:bg-navy-900 dark:text-white">
         <SessionProvider>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
           <CookieBar />
+          <HilfeChat />
         </SessionProvider>
       </body>
     </html>

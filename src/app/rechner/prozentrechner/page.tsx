@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ProzentTool from "./tool";
 import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/CalcShell";
-import { FAQ_PROZENT, SITE } from "@/lib/data";
+import { FAQ_PROZENT, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Prozentrechner — Prozentwert, Prozentsatz & Grundwert berechnen",
@@ -9,10 +9,7 @@ export const metadata: Metadata = {
     "Kostenloser Prozentrechner: Prozentwert, Prozentsatz und Grundwert berechnen — auch Rabatt und Aufschlag. Mit Formeln und Rechenweg, sofort und ohne Anmeldung.",
   keywords: ["prozentrechner", "prozent berechnen", "prozentwert", "prozentsatz", "rabatt berechnen"],
   alternates: { canonical: `${SITE.url}/rechner/prozentrechner` },
-  openGraph: {
-    title: "Prozentrechner — Prozentwert, Prozentsatz & Grundwert berechnen",
-    description: "Prozentwert, Prozentsatz und Grundwert berechnen — auch Rabatt und Aufschlag. Kostenlos, sofort, ohne Anmeldung.",
-  },
+  ...socialMeta("/rechner/prozentrechner", "Prozentrechner — Prozentwert, Prozentsatz & Grundwert berechnen", "Prozentwert, Prozentsatz und Grundwert berechnen — auch Rabatt und Aufschlag. Kostenlos, sofort, ohne Anmeldung."),
 };
 
 const TABLE: [string, string, string, string][] = [

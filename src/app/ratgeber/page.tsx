@@ -1,45 +1,58 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/CalcShell";
-import { CALCULATORS, SITE } from "@/lib/data";
+import { CALCULATORS, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Ratgeber — Anleitungen zu allen Rechnern",
   description:
-    "Ratgeber und Anleitungen: Brutto-Netto, Prozent, Mehrwertsteuer, Arbeitszeit und Taschenrechner — Formeln, Beispiele und häufige Fragen.",
+    "Ratgeber und Anleitungen: Brutto-Netto, Stundenlohn, Rente, Prozent, Mehrwertsteuer, Arbeitszeit und Taschenrechner — Formeln, Beispiele und häufige Fragen.",
   alternates: { canonical: `${SITE.url}/ratgeber` },
+  ...socialMeta("/ratgeber", "Ratgeber — Anleitungen zu allen Rechnern", "Ratgeber und Anleitungen: Brutto-Netto, Stundenlohn, Rente, Prozent, Mehrwertsteuer, Arbeitszeit und Taschenrechner — Formeln, Beispiele und häufige Fragen."),
 };
 
 const GUIDES = [
   {
     slug: "brutto-netto-rechner-2026",
     title: "Brutto-Netto verstehen: Was bleibt vom Gehalt?",
-    text: "Lohnsteuer nach § 32a EStG, Sozialabgaben 2026, Solidaritätszuschlag und Kirchensteuer — Schritt für Schritt erklärt, mit einem durchgerechneten Beispiel (4.500 € brutto → 2.912,58 € netto).",
-    anchor: "#beispiel",
+    text: "Lohnsteuer nach § 32a EStG, Sozialabgaben 2026, Solidaritätszuschlag und Kirchensteuer — Schritt für Schritt erklärt, mit einem durchgerechneten Beispiel (4.500 € brutto, Steuerklasse I, kinderlos → 2.871,09 € netto).",
+    anchor: "#so-funktioniert",
   },
   {
     slug: "prozentrechner",
     title: "Prozentrechnen leicht gemacht",
     text: "Grundwert, Prozentsatz und Prozentwert — die drei Formeln, eine Prozenttabelle und Beispiele für Rabatt und Aufschlag.",
-    anchor: "#beispiel",
+    anchor: "#so-funktioniert",
   },
   {
     slug: "mehrwertsteuer-rechner",
     title: "Mehrwertsteuer: Netto, Brutto und der Steuersatz",
     text: "19 % oder 7 %? Wann gilt welcher Satz, wie rechnet man Netto zu Brutto und zurück — mit Vergleichstabelle.",
-    anchor: "#beispiel",
+    anchor: "#so-funktioniert",
   },
   {
     slug: "arbeitszeitrechner",
     title: "Arbeitszeit, Pausen und Überstunden",
     text: "Was das Arbeitszeitgesetz vorschreibt: Höchstarbeitszeit, Mindestpausen und wie man Stunden in Dezimalstunden umrechnet.",
-    anchor: "#beispiel",
+    anchor: "#so-funktioniert",
+  },
+  {
+    slug: "stundenlohnrechner",
+    title: "Stundenlohn aus dem Gehalt berechnen",
+    text: "Monatsgehalt in Stundenlohn umrechnen — mit Mindestlohn-Vergleich 2026/2027 (13,90 € / 14,60 €) und Minijob-Grenze (603 €).",
+    anchor: "#so-funktioniert",
+  },
+  {
+    slug: "rentenrechner",
+    title: "Gesetzliche Rente schätzen: Entgeltpunkte und Rentenwert",
+    text: "Wie die Rentenformel funktioniert, was ein Entgeltpunkt 2026 wert ist (42,52 €) und wie Abschläge bei vorzeitigem Beginn wirken.",
+    anchor: "#so-funktioniert",
   },
   {
     slug: "taschenrechner-online",
     title: "Schnell rechnen — mit Tastatur oder Klick",
     text: "Alle Funktionen des Taschenrechners im Überblick: Prozent, Wurzel, Quadrat, Kehrwert — und wie man mit der Tastatur rechnet.",
-    anchor: "#beispiel",
+    anchor: "#so-funktioniert",
   },
 ];
 
@@ -88,7 +101,7 @@ export default function Page() {
         })}
       </div>
 
-      <p className="mt-8 text-center text-xs leading-relaxed text-navy-900/55 dark:text-white/55">
+      <p className="mt-8 text-center text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
         Stand: {SITE.updated}. Alle Angaben ohne Gewähr.
       </p>
     </div>

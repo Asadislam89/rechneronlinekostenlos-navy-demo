@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import StundenlohnTool from "./tool";
 import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/CalcShell";
-import { FAQ_STUNDENLOHN, SITE } from "@/lib/data";
+import { FAQ_STUNDENLOHN, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Stundenlohnrechner — Stundenlohn aus Gehalt berechnen",
@@ -9,10 +9,7 @@ export const metadata: Metadata = {
     "Kostenloser Stundenlohnrechner: Bruttogehalt in Stundenlohn umrechnen — mit Mindestlohn-Vergleich 2026 (13,90 €) und 2027 (14,60 €) sowie Minijob-Check. Sofort, ohne Anmeldung.",
   keywords: ["stundenlohnrechner", "stundenlohn berechnen", "mindestlohn 2026", "mindestlohn 2027", "gehalt in stundenlohn umrechnen"],
   alternates: { canonical: `${SITE.url}/rechner/stundenlohnrechner` },
-  openGraph: {
-    title: "Stundenlohnrechner — Stundenlohn aus Gehalt berechnen",
-    description: "Gehalt in Stundenlohn umrechnen — mit Mindestlohn 2026/2027 und Minijob-Check. Kostenlos, sofort, ohne Anmeldung.",
-  },
+  ...socialMeta("/rechner/stundenlohnrechner", "Stundenlohnrechner — Stundenlohn aus Gehalt berechnen", "Gehalt in Stundenlohn umrechnen — mit Mindestlohn 2026/2027 und Minijob-Check. Kostenlos, sofort, ohne Anmeldung."),
 };
 
 const TABLE: [string, string][] = [
@@ -44,7 +41,7 @@ export default function Page() {
           Stundenlohnrechner
         </h1>
         <div className="mt-3 flex flex-wrap gap-2">
-          {["Aktualisiert 11.12.2026", "Daten bleiben lokal", "Kostenlos", "Keine Anmeldung"].map((b) => (
+          {["Aktualisiert 13.12.2026", "Daten bleiben lokal", "Kostenlos", "Keine Anmeldung"].map((b) => (
             <span
               key={b}
               className="rounded-full border border-navy-900/15 px-3 py-1 text-xs font-semibold text-navy-900/70 dark:border-white/15 dark:text-white/70"

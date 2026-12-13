@@ -19,15 +19,47 @@
  *   Minijob-Grenze 603 €/Monat (2026), 633 €/Monat (ab 01.01.2027),
  *   Minijob-Zentrale (13,90 € × 130 ÷ 3 = 603 €)
  *
- * HINWEIS: Die Brutto-Netto-Berechnung ist eine vereinfachte
- * Lohnsteuer-Schätzung (kein amtlicher Programmablaufplan des BMF).
- * Sie ersetzt keine Lohnabrechnung und keine Steuerberatung.
+ * Die Lohnsteuer folgt dem amtlichen Programmablaufplan (PAP) 2026 des
+ * BMF (Anlage 1, Stand 12.11.2025) inkl. Vorsorgepauschale in der ab
+ * 2026 geltenden Fassung (BMF-Schreiben v. 14.08.2025, IV C 5 -
+ * S 2367/00012/004/033): Mindestvorsorgepauschale abgeschafft, neuer
+ * Teilbetrag Arbeitslosenversicherung mit 1.900-€-Höchstbetrag in der
+ * Günstigerprüfung. Annahmen: gesetzlich versichert in allen Zweigen,
+ * Zusatzbeitrag = Durchschnitt 2,9 %, keine ELStAM-Freibeträge, keine
+ * Versorgungsbezüge. Sie ersetzt keine Lohnabrechnung/Steuerberatung.
  */
 
-/** Deutsche Zahl parsen: "3.500,50" -> 3500.5 ; "3500,50" -> 3500.5 */
+/**
+ * Zahl parsen — deutsches Format UND Punkt-Dezimal werden akzeptiert:
+ *   "3.500,50" -> 3500.5   (Tausenderpunkt + Dezimalkomma)
+ *   "3500,50"  -> 3500.5   (Dezimalkomma)
+ *   "3500.50"  -> 3500.5   (Dezimalpunkt, z. B. Handy-Tastatur)
+ *   "7.5"      -> 7.5      (Dezimalpunkt)
+ *   "0.5"      -> 0.5
+ *   "1.234"    -> 1234     (MEHRDEUTIG: Punkt + genau 3 Endziffern ohne
+ *                           Komma wird deutsch als Tausenderpunkt gelesen;
+ *                           wer 1,234 meint, schreibt "1,234")
+ *   "1.234.567,89" -> 1234567.89
+ * Regel: Komma vorhanden -> Punkte sind Tausendertrenner, Komma ist
+ * Dezimaltrenner. Kein Komma, aber ein Punkt mit 1–2 (oder mehr als 3)
+ * Endziffern -> Dezimalpunkt. Punkt mit genau 3 Endziffern (und ggf.
+ * weiteren 3er-Gruppen) -> Tausendertrenner.
+ */
 export function parseDE(value: string): number {
-  const cleaned = value.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
-  const n = parseFloat(cleaned);
+  const s = value.replace(/\s/g, "").replace(/€/g, "");
+  if (!s) return 0;
+  let normalized: string;
+  if (s.includes(",")) {
+    // Deutsches Format: Punkte = Tausender, Komma = Dezimal
+    normalized = s.replace(/\./g, "").replace(",", ".");
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+    // Nur 3er-Gruppen nach Punkten: Tausendertrenner (deutsche Lesart)
+    normalized = s.replace(/\./g, "");
+  } else {
+    // Dezimalpunkt (oder ganze Zahl)
+    normalized = s;
+  }
+  const n = parseFloat(normalized);
   return Number.isFinite(n) ? n : 0;
 }
 
@@ -60,6 +92,11 @@ export const TAX_2026 = {
   kvAN: 0.0875, // Krankenversicherung AN: (14,6 % + 2,9 % Zusatzbeitrag) / 2
   pvAN: 0.018, // Pflegeversicherung AN (3,6 % / 2)
   pvKinderlos: 0.006, // Zuschlag kinderlos ab 23 Jahre (0,6 %)
+  pvSachsenAN: 0.023, // PV Arbeitnehmeranteil Sachsen (§ 58 Abs. 3 SGB XI)
+  pvAbschlagProKind: 0.0025, // PV-Abschlag je Kind ab dem 2. Kind (max. 4)
+  kvVorsorgeAN: 0.0845, // Vorsorgepauschale KV: ermäßigter Satz 14,0 %/2 + Zusatzbeitrag 2,9 %/2
+  kinderfreibetrag: 4878, // je Elternteil und Kind 2026 (nur Soli/KiSt-Basis)
+  vorsorgeHoechstbetrag: 1900, // Deckel KV/PV + AV in der Günstigerprüfung (PAP 2026)
   werbungskostenpauschale: 1230,
   sonderausgabenpauschale: 36,
   entlastungKlasse2: 4260, // Entlastungsbetrag Alleinerziehende (§ 24b EStG)
@@ -88,8 +125,10 @@ export type Steuerklasse = "1" | "2" | "3" | "4" | "5" | "6";
 export interface BruttoNettoInput {
   brutto: number; // €/Monat
   steuerklasse: Steuerklasse;
-  kirchensteuer: 0 | 8 | 9; // % der Lohnsteuer
-  kinderlos: boolean; // kinderlos und über 23 (Pflegezuschlag)
+  kirchensteuer: 0 | 8 | 9; // % der Lohnsteuer (Bemessung: JBMG)
+  kinderlos: boolean; // kinderlos und über 23 (PV-Zuschlag; nur ohne Kinder)
+  kinder?: number; // Kinderzahl (PV-Abschlag ab 2. Kind, Kinderfreibetrag)
+  sachsen?: boolean; // Arbeitsort Sachsen (höherer PV-Arbeitnehmeranteil)
 }
 
 export interface BruttoNettoResult {
@@ -98,7 +137,13 @@ export interface BruttoNettoResult {
   av: number;
   kv: number;
   pv: number;
+  pvSatzAN: number; // angewandter PV-Arbeitnehmersatz (z. B. 0,024)
   sv: number;
+  vorsorgepauschaleJahr: number; // amtliche Vorsorgepauschale (PAP 2026)
+  vorsorgeRV: number; // Teilbetrag Rentenversicherung / Jahr
+  vorsorgeKVPV: number; // Teilbetrag Kranken-/Pflegeversicherung / Jahr
+  vorsorgeAVWirksam: boolean; // AV-Teilbetrag hat die Günstigerprüfung gewonnen
+  kinderfreibetragJahr: number; // nur für Soli/Kirchensteuer
   zve: number;
   steuerJahr: number;
   steuerMonat: number;
@@ -109,48 +154,115 @@ export interface BruttoNettoResult {
   abgabenProzent: number;
 }
 
+/** Lohnsteuer Klasse V/VI nach § 39b Abs. 2 Satz 7 EStG (PAP UP5-6). */
+function steuerKlasse56(zve: number): number {
+  const W1 = 14071;
+  const W2 = 34939;
+  const W3 = 222260;
+  const up56 = (zx: number) =>
+    Math.max(
+      2 * (est2026(Math.floor(1.25 * zx)) - est2026(Math.floor(0.75 * zx))),
+      Math.floor(0.14 * zx),
+    );
+  const zzx = Math.max(0, Math.floor(zve));
+  let st = up56(Math.min(zzx, W2));
+  if (zzx > W1) {
+    let vergl = st;
+    if (zzx > W3) vergl = Math.floor(Math.floor(st + (W3 - W2) * 0.42) + (zzx - W3) * 0.45);
+    else if (zzx > W2) vergl = Math.floor(st + (zzx - W2) * 0.42);
+    const hoch = Math.floor(up56(W1) + (zzx - W1) * 0.42);
+    st = Math.min(vergl, hoch);
+  }
+  return st;
+}
+
+/** Jahreslohnsteuer aus dem zvE, je Steuerklasse (PAP MLSTJAHR). */
+function jahresLohnsteuer(zve: number, klasse: Steuerklasse): number {
+  if (klasse === "3") return 2 * est2026(Math.max(0, Math.floor(zve / 2)));
+  if (klasse === "5" || klasse === "6") return steuerKlasse56(zve);
+  return est2026(Math.max(0, zve));
+}
+
 export function bruttoNetto(inp: BruttoNettoInput): BruttoNettoResult {
   const b = inp.brutto;
+  const kinder = Math.max(0, Math.floor(inp.kinder ?? 0));
+  const klasse = inp.steuerklasse;
+
+  // --- Pflegeversicherungssatz (Arbeitnehmeranteil) ---
+  let pvSatzAN = inp.sachsen ? TAX_2026.pvSachsenAN : TAX_2026.pvAN;
+  if (kinder === 0 && inp.kinderlos) {
+    pvSatzAN += TAX_2026.pvKinderlos;
+  } else if (kinder >= 2) {
+    // Abschlag 0,25 Prozentpunkte je Kind ab dem 2., höchstens 4-mal
+    pvSatzAN -= Math.min(kinder - 1, 4) * TAX_2026.pvAbschlagProKind;
+  }
+
+  // --- Tatsächliche Sozialabgaben (Monat) ---
   const bbgRV = Math.min(b, TAX_2026.bbgRV);
   const bbgKV = Math.min(b, TAX_2026.bbgKV);
   const rv = bbgRV * TAX_2026.rvAN;
   const av = bbgRV * TAX_2026.avAN;
   const kv = bbgKV * TAX_2026.kvAN;
-  const pv =
-    bbgKV * TAX_2026.pvAN + (inp.kinderlos ? bbgKV * TAX_2026.pvKinderlos : 0);
+  const pv = bbgKV * pvSatzAN;
   const sv = rv + av + kv + pv;
 
-  let zve =
-    b * 12 -
-    sv * 12 -
-    TAX_2026.werbungskostenpauschale -
-    TAX_2026.sonderausgabenpauschale;
-  if (inp.steuerklasse === "2") zve -= TAX_2026.entlastungKlasse2;
-
-  let steuerJahr: number;
-  if (inp.steuerklasse === "3") {
-    // Splitting: doppelter Tarif auf das halbe zvE
-    steuerJahr = 2 * est2026(Math.max(zve / 2, 0));
-  } else if (inp.steuerklasse === "5" || inp.steuerklasse === "6") {
-    // Vereinfachung (wie auf der bisherigen Website): Grundfreibetrag wird
-    // für Klasse V/VI nicht abgezogen.
-    steuerJahr = est2026(Math.max(zve + TAX_2026.grundfreibetrag, 0));
+  // --- Amtliche Vorsorgepauschale 2026 (PAP UPEVP/MVSPKVPV/MVSPHB) ---
+  const jahreslohn = b * 12;
+  const vorsorgeRV = Math.min(jahreslohn, TAX_2026.bbgRV * 12) * TAX_2026.rvAN;
+  // KV in der Vorsorgepauschale mit ermäßigtem Satz (7,0 % + halber
+  // Zusatzbeitrag = 8,45 %), NICHT mit dem vollen Abzugssatz 8,75 %.
+  const vorsorgeKVPV =
+    Math.min(jahreslohn, TAX_2026.bbgKV * 12) * (TAX_2026.kvVorsorgeAN + pvSatzAN);
+  let vorsorgepauschaleJahr: number;
+  let vorsorgeAVWirksam = false;
+  if (klasse === "6") {
+    // Klasse VI: kein AV-Teilbetrag in der Günstigerprüfung
+    vorsorgepauschaleJahr = Math.ceil(vorsorgeRV + vorsorgeKVPV);
   } else {
-    steuerJahr = est2026(Math.max(zve, 0));
+    const vorsorgeAV = Math.min(jahreslohn, TAX_2026.bbgRV * 12) * TAX_2026.avAN;
+    const mitAV = Math.min(vorsorgeKVPV + vorsorgeAV, TAX_2026.vorsorgeHoechstbetrag);
+    vorsorgeAVWirksam = mitAV > vorsorgeKVPV;
+    vorsorgepauschaleJahr = Math.ceil(
+      vorsorgeRV + Math.max(vorsorgeKVPV, mitAV),
+    );
   }
 
-  const soli =
-    steuerJahr > TAX_2026.soliFreigrenze
+  // --- Zu versteuerndes Einkommen (PAP MZTABFB) ---
+  // Klasse VI: kein Arbeitnehmer-/Sonderausgaben-Pauschbetrag.
+  const tabellenFreibetraege =
+    klasse === "6"
+      ? 0
+      : Math.min(TAX_2026.werbungskostenpauschale, jahreslohn) +
+        TAX_2026.sonderausgabenpauschale +
+        (klasse === "2" ? TAX_2026.entlastungKlasse2 : 0);
+  const zve = jahreslohn - tabellenFreibetraege - vorsorgepauschaleJahr;
+
+  const steuerJahr = jahresLohnsteuer(zve, klasse);
+  // Monatslohnsteuer: auf Cent abrunden (PAP UPANTEIL)
+  const steuerMonat = Math.floor((steuerJahr * 100) / 12) / 100;
+
+  // --- Kinderfreibetrag: senkt NICHT die Lohnsteuer, nur Soli/KiSt ---
+  // Annahme je Kind: Klasse I halber, II/III voller, IV halber
+  // Freibetrag (beide Elternteile zusammen 9.756 €), V/VI keiner.
+  const kfbFaktor =
+    klasse === "1" || klasse === "4" ? 0.5 : klasse === "2" || klasse === "3" ? 1 : 0;
+  const kinderfreibetragJahr = kinder * kfbFaktor * 2 * TAX_2026.kinderfreibetrag;
+  const jbmg = jahresLohnsteuer(zve - kinderfreibetragJahr, klasse);
+
+  const soliFreigrenze = TAX_2026.soliFreigrenze * (klasse === "3" ? 2 : 1);
+  const soliJahr =
+    jbmg > soliFreigrenze
       ? Math.min(
-          0.055 * steuerJahr,
-          TAX_2026.soliGleitzone * (steuerJahr - TAX_2026.soliFreigrenze),
+          Math.ceil(jbmg * 0.055 * 100) / 100,
+          Math.ceil((jbmg - soliFreigrenze) * TAX_2026.soliGleitzone * 100) / 100,
         )
       : 0;
-  const kist = (steuerJahr * inp.kirchensteuer) / 100;
+  const soliMonat = Math.floor((soliJahr * 100) / 12) / 100;
+  // Kirchensteuer auf die Monats-Bemessungsgrundlage (Kappung je nach
+  // Bundesland hier nicht eingerechnet, siehe Hinweis auf der Seite).
+  const kistMonat =
+    (Math.floor((jbmg * 100) / 12) / 100) * (inp.kirchensteuer / 100);
 
-  const steuerMonat = steuerJahr / 12;
-  const soliMonat = soli / 12;
-  const kistMonat = kist / 12;
   const netto = b - sv - steuerMonat - soliMonat - kistMonat;
 
   return {
@@ -159,7 +271,13 @@ export function bruttoNetto(inp: BruttoNettoInput): BruttoNettoResult {
     av,
     kv,
     pv,
+    pvSatzAN,
     sv,
+    vorsorgepauschaleJahr,
+    vorsorgeRV,
+    vorsorgeKVPV,
+    vorsorgeAVWirksam,
+    kinderfreibetragJahr,
     zve: Math.max(0, zve),
     steuerJahr,
     steuerMonat,
@@ -239,13 +357,17 @@ export function arbeitszeit(
   const e = timeToMin(ende);
   let anwesenheit = e - s;
   if (anwesenheit < 0) anwesenheit += 24 * 60; // Nachtschicht über Mitternacht
-  const arbeit = anwesenheit - pauseMin;
+  // Negative Pause/Soll sind keine gültigen Eingaben: auf 0 begrenzen
+  // (die Oberfläche zeigt dazu einen Hinweis).
+  const pause = Math.max(0, pauseMin);
+  const sollStdClamped = Math.min(24, Math.max(0, sollStd));
+  const arbeit = anwesenheit - pause;
   if (arbeit < 0) {
     return {
       anwesenheit,
       arbeit: 0,
       arbeitDezimal: 0,
-      soll: sollStd * 60,
+      soll: sollStdClamped * 60,
       diff: 0,
       fehler: "Die Pause ist länger als die Anwesenheitszeit. Bitte prüfen Sie Ihre Eingaben.",
     };
@@ -254,8 +376,8 @@ export function arbeitszeit(
     anwesenheit,
     arbeit,
     arbeitDezimal: arbeit / 60,
-    soll: sollStd * 60,
-    diff: arbeit - sollStd * 60,
+    soll: sollStdClamped * 60,
+    diff: arbeit - sollStdClamped * 60,
     fehler: null,
   };
 }
@@ -413,4 +535,150 @@ export function gehaltAusStundenlohn(stundenlohnWert: number, wochenstunden: num
   const ms = monatsstunden(wochenstunden);
   const monatsbrutto = stundenlohnWert * ms;
   return { monatsstunden: ms, monatsbrutto, jahresbrutto: monatsbrutto * 12 };
+}
+
+/* ------------------------------------------------------------------ */
+/* Rentenrechner (gesetzliche Rente, Werte 2026)                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Amtliche Werte der gesetzlichen Rentenversicherung, geprüft am
+ * 13. Dezember 2026:
+ * - Aktueller Rentenwert: 42,52 € ab 01.07.2026 (vorher 40,79 €),
+ *   Rentenanpassung +4,24 %, bundeseinheitlich seit 01.07.2023 —
+ *   Rentenwertbestimmungsverordnung 2026 (BMAS / Deutsche
+ *   Rentenversicherung). Standardrente (45 Entgeltpunkte) damit
+ *   1.913,40 € brutto im Monat.
+ * - Vorläufiges Durchschnittsentgelt 2026: 51.944 €/Jahr;
+ *   Beitragsbemessungsgrenze RV 2026: 101.400 €/Jahr (8.450 €/Monat) —
+ *   Sozialversicherungsrechengrößen-Verordnung 2026 vom 24.11.2025
+ *   (BGBl. 2025 I Nr. 278), gesetze-im-internet.de.
+ * - Beitragssatz Rentenversicherung: 18,6 % (je 9,3 % Arbeitnehmer /
+ *   Arbeitgeber) — Deutsche Rentenversicherung.
+ * - Rentenformel (§ 64 SGB VI): Monatsrente = Entgeltpunkte ×
+ *   Zugangsfaktor × aktueller Rentenwert × Rentenartfaktor (Altersrente
+ *   1,0). Entgeltpunkte je Jahr = beitragspflichtiges Jahresentgelt
+ *   (höchstens BBG) ÷ Durchschnittsentgelt.
+ * - Regelaltersgrenze (§ 35, § 235 SGB VI): Jahrgang 1958 = 66 Jahre,
+ *   danach +2 Monate je Jahrgang, ab Jahrgang 1964 = 67 Jahre.
+ * - Zugangsfaktor (§ 77 SGB VI): −0,3 % je Monat vorzeitigen Beginns
+ *   (bei Beginn mit 63 und Regelaltersgrenze 67 höchstens −14,4 %),
+ *   +0,5 % je Monat späteren Beginns.
+ * - Abzüge aus der Rente (KVdR): Krankenversicherung Rentneranteil
+ *   8,75 % (Hälfte von 14,6 % + durchschnittlichem Zusatzbeitrag
+ *   2,9 % für 2026), Pflegeversicherung 3,6 % allein (kinderlos
+ *   4,2 % mit Zuschlag 0,6 Prozentpunkte).
+ *
+ * HINWEIS: Vereinfachte Schätzung mit den Werten von heute — keine
+ * amtliche Rentenberechnung, kein Rentenbescheid. Künftige
+ * Rentenanpassungen, Lohnänderungen, Kindererziehungs-/Pflegezeiten
+ * und Steuern sind nicht eingerechnet.
+ */
+export const RENTE_2026 = {
+  rentenwert: 42.52, // € je Entgeltpunkt, ab 01.07.2026
+  durchschnittsentgelt: 51944, // €/Jahr, vorläufig 2026
+  bbgJahr: 101400, // Beitragsbemessungsgrenze RV 2026, €/Jahr
+  beitragssatz: 0.186, // 18,6 % gesamt
+  kvRentnerAnteil: 0.0875, // (14,6 % + 2,9 % Zusatzbeitrag) / 2
+  pvSatz: 0.036, // Pflegeversicherung, allein vom Rentner
+  pvKinderlos: 0.042, // mit Kinderlosenzuschlag 0,6 Prozentpunkte
+  standardrenteEP: 45, // Entgeltpunkte der Standard-/Eckrente
+} as const;
+
+/**
+ * Regelaltersgrenze in Monaten (§ 35, § 235 SGB VI):
+ * bis Jahrgang 1946: 65 Jahre; 1947–1958: +1 Monat je Jahrgang;
+ * 1959–1963: +2 Monate je Jahrgang; ab 1964: 67 Jahre.
+ */
+export function regelaltersgrenzeMonate(geburtsjahr: number): number {
+  if (geburtsjahr <= 1946) return 65 * 12;
+  if (geburtsjahr <= 1958) return 65 * 12 + (geburtsjahr - 1946);
+  if (geburtsjahr <= 1963) return 66 * 12 + (geburtsjahr - 1958) * 2;
+  return 67 * 12;
+}
+
+/** Entgeltpunkte für ein Beitragsjahr (Jahresbrutto, gedeckelt an der BBG). */
+export function entgeltpunkteProJahr(jahresbrutto: number): number {
+  const gedeckelt = Math.min(Math.max(jahresbrutto, 0), RENTE_2026.bbgJahr);
+  return gedeckelt / RENTE_2026.durchschnittsentgelt;
+}
+
+export interface RentenInput {
+  geburtsjahr: number;
+  bisherigeBeitragsjahre: number; // bereits zurückgelegte Beitragsjahre
+  monatsbrutto: number; // durchschnittliches Brutto, €/Monat
+  wunschalter: number; // gewünschtes Renteneintrittsalter in Jahren
+  vorhandeneEP?: number; // optional: Entgeltpunkte laut Renteninformation
+  kinderlos: boolean; // Pflege-Zuschlag
+  heuteJahr?: number; // für Tests; Standard: laufendes Jahr
+}
+
+export interface RentenResult {
+  alterHeute: number;
+  regelaltersgrenzeMonate: number;
+  epProJahr: number;
+  epBisher: number;
+  jahreBisWunsch: number;
+  epGesamtWunsch: number;
+  zugangsfaktor: number;
+  abschlagProzent: number; // negativ = Abschlag, positiv = Zuschlag
+  monateDifferenz: number; // Wunschbeginn minus Regelaltersgrenze (Monate)
+  bruttoWunsch: number; // €/Monat zum Wunschalter
+  kvAbzug: number;
+  pvAbzug: number;
+  nettoWunsch: number; // nach KV/PV, vor Steuern (Schätzung)
+  epGesamtRegel: number;
+  bruttoRegel: number; // €/Monat zur Regelaltersgrenze
+  standardrente: number; // 45 EP × Rentenwert
+  ueberBBG: boolean; // Jahresbrutto über der Beitragsbemessungsgrenze
+}
+
+export function rentenSchaetzung(inp: RentenInput): RentenResult {
+  const heuteJahr = inp.heuteJahr ?? new Date().getFullYear();
+  const alterHeute = Math.max(0, heuteJahr - inp.geburtsjahr);
+  const ragMonate = regelaltersgrenzeMonate(inp.geburtsjahr);
+  const jahresbrutto = inp.monatsbrutto * 12;
+  const epProJahr = entgeltpunkteProJahr(jahresbrutto);
+  const epBisher =
+    inp.vorhandeneEP != null && inp.vorhandeneEP > 0
+      ? inp.vorhandeneEP
+      : Math.max(0, inp.bisherigeBeitragsjahre) * epProJahr;
+
+  const jahreBisWunsch = Math.max(0, inp.wunschalter - alterHeute);
+  const epGesamtWunsch = epBisher + jahreBisWunsch * epProJahr;
+
+  const monateDifferenz = inp.wunschalter * 12 - ragMonate;
+  const zugangsfaktor =
+    monateDifferenz < 0
+      ? 1 - Math.min(-monateDifferenz, 48) * 0.003 // Abschlag, höchstens 14,4 %
+      : 1 + monateDifferenz * 0.005; // Zuschlag, kein Maximum
+
+  const bruttoWunsch = epGesamtWunsch * zugangsfaktor * RENTE_2026.rentenwert;
+  const kvAbzug = bruttoWunsch * RENTE_2026.kvRentnerAnteil;
+  const pvAbzug =
+    bruttoWunsch * (inp.kinderlos ? RENTE_2026.pvKinderlos : RENTE_2026.pvSatz);
+
+  const jahreBisRegel = Math.max(0, ragMonate / 12 - alterHeute);
+  const epGesamtRegel = epBisher + jahreBisRegel * epProJahr;
+  const bruttoRegel = epGesamtRegel * RENTE_2026.rentenwert;
+
+  return {
+    alterHeute,
+    regelaltersgrenzeMonate: ragMonate,
+    epProJahr,
+    epBisher,
+    jahreBisWunsch,
+    epGesamtWunsch,
+    zugangsfaktor,
+    abschlagProzent: (zugangsfaktor - 1) * 100,
+    monateDifferenz,
+    bruttoWunsch,
+    kvAbzug,
+    pvAbzug,
+    nettoWunsch: bruttoWunsch - kvAbzug - pvAbzug,
+    epGesamtRegel,
+    bruttoRegel,
+    standardrente: RENTE_2026.standardrenteEP * RENTE_2026.rentenwert,
+    ueberBBG: jahresbrutto > RENTE_2026.bbgJahr,
+  };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
 /**
  * Zählt die Berechnungen dieser Sitzung (nur im Browser, ehrlich beschriftet
@@ -17,7 +17,13 @@ export function useSession() {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [count, setCount] = useState(0);
-  const bump = useCallback(() => setCount((c) => c + 1), []);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Entprellt: Viele Tastenschläge beim Tippen zählen als EINE Berechnung,
+  // nicht als eine pro Zeichen. Gezählt wird nach 1,5 s Eingabepause.
+  const bump = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCount((c) => c + 1), 1500);
+  }, []);
   const value = useMemo(() => ({ count, bump }), [count, bump]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

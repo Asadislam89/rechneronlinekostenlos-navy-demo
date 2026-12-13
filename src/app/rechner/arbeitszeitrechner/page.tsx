@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ArbeitszeitTool from "./tool";
 import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/CalcShell";
-import { FAQ_ARBEITSZEIT, SITE } from "@/lib/data";
+import { FAQ_ARBEITSZEIT, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Arbeitszeitrechner — Arbeitszeit & Überstunden berechnen",
@@ -9,10 +9,7 @@ export const metadata: Metadata = {
     "Kostenloser Arbeitszeitrechner: Arbeitszeit aus Arbeitsbeginn, Arbeitsende und Pause berechnen — inklusive Überstunden und Dezimalstunden. Sofort, ohne Anmeldung.",
   keywords: ["arbeitszeitrechner", "arbeitszeit berechnen", "überstunden berechnen", "dezimalstunden"],
   alternates: { canonical: `${SITE.url}/rechner/arbeitszeitrechner` },
-  openGraph: {
-    title: "Arbeitszeitrechner — Arbeitszeit & Überstunden berechnen",
-    description: "Arbeitszeit aus Start, Ende und Pause — in Stunden und Minuten, auf die Minute genau. Kostenlos, sofort, ohne Anmeldung.",
-  },
+  ...socialMeta("/rechner/arbeitszeitrechner", "Arbeitszeitrechner — Arbeitszeit & Überstunden berechnen", "Arbeitszeit aus Start, Ende und Pause — in Stunden und Minuten, auf die Minute genau. Kostenlos, sofort, ohne Anmeldung."),
 };
 
 const TABLE: [string, string, string][] = [

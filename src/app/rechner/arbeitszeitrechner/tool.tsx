@@ -28,6 +28,14 @@ export default function ArbeitszeitTool() {
     [start, ende, pause, soll],
   );
   const mindest = mindestpause(result.arbeit / 60);
+  const warnungen: string[] = [];
+  if (pause < 0) warnungen.push("Eine negative Pause gibt es nicht — sie wurde als 0 Minuten gerechnet.");
+  if (soll < 0) warnungen.push("Eine negative Soll-Arbeitszeit gibt es nicht — sie wurde als 0 Stunden gerechnet.");
+  if (soll > 24) warnungen.push("Die Soll-Arbeitszeit wurde auf höchstens 24 Stunden begrenzt.");
+  if (start !== "" && start === ende)
+    warnungen.push("Beginn und Ende sind gleich: Das ergibt 0 Stunden. Für eine Schicht über Mitternacht geben Sie das Ende am Folgetag ein (z. B. Beginn 22:00, Ende 06:00).");
+  if (!result.fehler && mindest > 0 && Math.max(0, pause) < mindest)
+    warnungen.push(`Achtung: Ihre Pause (${fmtNum(Math.max(0, pause), 0)} Min.) ist kürzer als die gesetzliche Mindestpause von ${mindest} Minuten (§ 4 ArbZG).`);
 
   const row = (label: string, value: string, strong = false) => (
     <tr className={strong ? "font-bold" : ""}>
@@ -88,11 +96,11 @@ export default function ArbeitszeitTool() {
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">{result.fehler}</p>
         ) : (
           <>
-            <h3 className="text-lg font-bold">Ihr Ergebnis</h3>
+            <h2 className="text-lg font-bold">Ihr Ergebnis</h2>
             <table className="mt-3 w-full text-sm">
               <tbody>
                 {row("Anwesenheitszeit", minToHM(result.anwesenheit))}
-                {row("− Pause", `− ${fmtNum(pause, 0)} Min.`)}
+                {row("− Pause", `− ${fmtNum(Math.max(0, pause), 0)} Min.`)}
                 {row("= Arbeitszeit", `${minToHM(result.arbeit)} (${fmtNum(result.arbeitDezimal)} Std.)`, true)}
                 {row("Soll-Arbeitszeit", minToHM(result.soll))}
                 {row(
@@ -108,8 +116,13 @@ export default function ArbeitszeitTool() {
                   ? `Fehlzeit: −${minToHM(-result.diff)}`
                   : "Genau die Soll-Arbeitszeit erreicht."}
             </p>
+            {warnungen.map((w) => (
+              <p key={w} className="mt-2 rounded-lg bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-700 dark:text-red-300">
+                {w}
+              </p>
+            ))}
             {mindest > 0 && (
-              <p className="mt-2 text-xs leading-relaxed text-navy-900/55 dark:text-white/55">
+              <p className="mt-2 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
                 Hinweis: Bei {fmtNum(result.arbeit / 60, 1)} Stunden Arbeitszeit beträgt die
                 gesetzliche Mindestpause nach § 4 ArbZG {mindest} Minuten.
               </p>

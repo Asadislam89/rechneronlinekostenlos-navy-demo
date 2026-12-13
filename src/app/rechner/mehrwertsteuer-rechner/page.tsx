@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import MwstTool from "./tool";
 import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/CalcShell";
-import { FAQ_MWST, SITE } from "@/lib/data";
+import { FAQ_MWST, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Mehrwertsteuer-Rechner — Netto zu Brutto (19 % / 7 %)",
@@ -9,10 +9,7 @@ export const metadata: Metadata = {
     "Kostenloser Mehrwertsteuer-Rechner: Nettobeträge in Bruttobeträge umrechnen — und umgekehrt. Mit 19 % und 7 % MwSt. nach § 12 UStG. Sofort, ohne Anmeldung.",
   keywords: ["mehrwertsteuer rechner", "mwst berechnen", "netto brutto rechner", "umsatzsteuer 19 7 prozent"],
   alternates: { canonical: `${SITE.url}/rechner/mehrwertsteuer-rechner` },
-  openGraph: {
-    title: "Mehrwertsteuer-Rechner — Netto zu Brutto (19 % / 7 %)",
-    description: "Netto zu Brutto und Brutto zu Netto — mit 19 % und 7 % Mehrwertsteuer. Kostenlos, sofort, ohne Anmeldung.",
-  },
+  ...socialMeta("/rechner/mehrwertsteuer-rechner", "Mehrwertsteuer-Rechner — Netto zu Brutto (19 % / 7 %)", "Netto zu Brutto und Brutto zu Netto — mit 19 % und 7 % Mehrwertsteuer. Kostenlos, sofort, ohne Anmeldung."),
 };
 
 const TABLE: [string, string, string, string, string][] = [

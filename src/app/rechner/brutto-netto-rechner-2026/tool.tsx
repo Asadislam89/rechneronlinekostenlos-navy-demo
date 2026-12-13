@@ -10,7 +10,7 @@ const KLASSEN: { value: Steuerklasse; label: string }[] = [
   { value: "3", label: "3 – verheiratet, höheres Einkommen" },
   { value: "4", label: "4 – verheiratet, beide ähnlich" },
   { value: "5", label: "5 – verheiratet, niedrigeres Einkommen" },
-  { value: "6", label: "6 – Nebenjob / weitere Lohnsteuerkarte" },
+  { value: "6", label: "6 – Nebenjob / weiteres Arbeitsverhältnis" },
 ];
 
 export default function BruttoNettoTool() {
@@ -18,13 +18,19 @@ export default function BruttoNettoTool() {
   const [klasse, setKlasse] = useState<Steuerklasse>("1");
   const [kist, setKist] = useState<0 | 8 | 9>(0);
   const [kinderlos, setKinderlos] = useState(false);
+  const [kinder, setKinder] = useState(0);
+  const [sachsen, setSachsen] = useState(false);
+  const [kopiert, setKopiert] = useState("");
   const { bump } = useSession();
   const first = useRef(true);
 
   const brutto = parseDE(bruttoStr);
   const result = useMemo(
-    () => (brutto > 0 ? bruttoNetto({ brutto, steuerklasse: klasse, kirchensteuer: kist, kinderlos }) : null),
-    [brutto, klasse, kist, kinderlos],
+    () =>
+      brutto > 0
+        ? bruttoNetto({ brutto, steuerklasse: klasse, kirchensteuer: kist, kinderlos, kinder, sachsen })
+        : null,
+    [brutto, klasse, kist, kinderlos, kinder, sachsen],
   );
 
   // Sitzungszähler: bei jeder Änderung durch den Nutzer +1 (nicht beim Laden)
@@ -35,7 +41,7 @@ export default function BruttoNettoTool() {
     }
     bump();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bruttoStr, klasse, kist, kinderlos]);
+  }, [bruttoStr, klasse, kist, kinderlos, kinder, sachsen]);
 
   const row = (label: string, value: string, strong = false) => (
     <tr className={strong ? "font-bold" : ""}>
@@ -97,6 +103,38 @@ export default function BruttoNettoTool() {
             Kinderlos und über 23 Jahre alt (Pflegeversicherungs-Zuschlag +0,6 %)
           </span>
         </label>
+        <label className="block">
+          <span className="text-sm font-semibold">Kinderzahl</span>
+          <select
+            value={kinder}
+            onChange={(e) => setKinder(Number(e.target.value))}
+            aria-label="Kinderzahl"
+            className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
+          >
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>
+                {n === 6 ? "6 oder mehr" : n}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-navy-900/75 dark:text-white/75">
+            Ab dem 2. Kind sinkt der Pflegebeitrag um 0,25 Prozentpunkte je
+            Kind (max. 1,0). Der Kinderfreibetrag wirkt nur auf
+            Solidaritätszuschlag und Kirchensteuer, nicht auf die Lohnsteuer.
+          </span>
+        </label>
+        <label className="flex items-end gap-2.5 pb-1">
+          <input
+            type="checkbox"
+            checked={sachsen}
+            onChange={(e) => setSachsen(e.target.checked)}
+            className="h-5 w-5 shrink-0 accent-gold-500"
+          />
+          <span className="text-sm font-semibold">
+            Arbeitsort Sachsen (Pflegeversicherung Arbeitnehmeranteil 2,30 %
+            statt 1,80 %)
+          </span>
+        </label>
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
@@ -106,7 +144,7 @@ export default function BruttoNettoTool() {
           </p>
         ) : (
           <>
-            <h3 className="text-lg font-bold">Ihr Ergebnis (monatlich)</h3>
+            <h2 className="text-lg font-bold">Ihr Ergebnis (monatlich)</h2>
             {/*
               key an den angezeigten Werten: React baut diese Zeilen bei jeder
               Änderung neu auf, damit der angezeigte Wert nie hinter den
@@ -120,7 +158,7 @@ export default function BruttoNettoTool() {
             </p>
             <p
               key={`jahr-${result.nettoJahr}`}
-              className="mt-1 text-sm text-navy-900/65 dark:text-white/65"
+              className="mt-1 text-sm text-navy-900/75 dark:text-white/75"
             >
               = {fmtEUR(result.nettoJahr)} € pro Jahr · Abgaben {fmtEUR(result.abgabenProzent, 1)} %
             </p>
@@ -134,23 +172,89 @@ export default function BruttoNettoTool() {
                 {row("− Arbeitslosenversicherung (1,30 %)", `− ${fmtEUR(result.av)} €`)}
                 {row("− Krankenversicherung (8,75 %)", `− ${fmtEUR(result.kv)} €`)}
                 {row(
-                  kinderlos
-                    ? "− Pflegeversicherung (2,40 % — inkl. Kinderlos-Zuschlag)"
-                    : "− Pflegeversicherung (1,80 %)",
+                  `− Pflegeversicherung (${fmtEUR(result.pvSatzAN * 100)} % Arbeitnehmeranteil)`,
                   `− ${fmtEUR(result.pv)} €`,
                 )}
                 {row("= Nettogehalt", `${fmtEUR(result.netto)} €`, true)}
               </tbody>
             </table>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="min-h-11 rounded-full bg-navy-850 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-800"
+              >
+                Ergebnis drucken
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const text = `Brutto-Netto-Rechner 2026: ${fmtEUR(result.brutto)} € brutto (Steuerklasse ${klasse}) = ${fmtEUR(result.netto)} € netto pro Monat.`;
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    setKopiert("Ergebnis kopiert.");
+                  } catch {
+                    setKopiert("Kopieren nicht möglich — bitte Ergebnis manuell übernehmen.");
+                  }
+                }}
+                className="min-h-11 rounded-full border border-navy-850 px-5 py-2.5 text-sm font-bold text-navy-850 transition hover:bg-navy-850/5 dark:border-gold-400 dark:text-gold-400"
+              >
+                Ergebnis kopieren
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const url = window.location.href;
+                  try {
+                    if (navigator.share) {
+                      await navigator.share({ title: "Brutto-Netto-Rechner 2026", url });
+                    } else {
+                      await navigator.clipboard.writeText(url);
+                      setKopiert("Link kopiert.");
+                    }
+                  } catch {
+                    /* Teilen abgebrochen — keine Meldung nötig */
+                  }
+                }}
+                className="min-h-11 rounded-full border border-navy-850 px-5 py-2.5 text-sm font-bold text-navy-850 transition hover:bg-navy-850/5 dark:border-gold-400 dark:text-gold-400"
+              >
+                Link teilen
+              </button>
+              {kopiert && (
+                <span className="flex min-h-11 items-center text-sm font-semibold text-gold-600 dark:text-gold-400" aria-live="polite">
+                  {kopiert}
+                </span>
+              )}
+            </div>
+            <div className="mt-4 rounded-xl bg-navy-900/5 p-4 text-sm dark:bg-white/5">
+              <h4 className="font-bold">So wird die Lohnsteuer berechnet (amtlicher Programmablaufplan 2026)</h4>
+              <table className="mt-2 w-full">
+                <tbody>
+                  {row("Jahresbrutto", `${fmtEUR(result.brutto * 12)} €`)}
+                  {row("− Vorsorgepauschale (Rentenversicherung)", `− ${fmtEUR(result.vorsorgeRV)} €`)}
+                  {row("− Vorsorgepauschale (Kranken-/Pflegeversicherung)", `− ${fmtEUR(result.vorsorgeKVPV)} €`)}
+                  {result.vorsorgeAVWirksam &&
+                    row("Vorsorgepauschale inkl. Arbeitslosenversicherung (Günstigerprüfung)", `${fmtEUR(result.vorsorgepauschaleJahr)} € gesamt`)}
+                  {row("= Zu versteuerndes Einkommen", `${fmtEUR(result.zve)} €/Jahr`, true)}
+                  {row("Jahreslohnsteuer", `${fmtEUR(result.steuerJahr)} €`)}
+                  {result.kinderfreibetragJahr > 0 &&
+                    row("Kinderfreibetrag (nur Soli/Kirchensteuer)", `${fmtEUR(result.kinderfreibetragJahr)} €/Jahr`)}
+                </tbody>
+              </table>
+            </div>
             <p
-              key={`hinweis-${klasse}-${kinderlos}-${result.zve}`}
-              className="mt-4 text-xs leading-relaxed text-navy-900/55 dark:text-white/55"
+              key={`hinweis-${klasse}-${kinderlos}-${kinder}-${sachsen}-${result.zve}`}
+              className="mt-4 text-xs leading-relaxed text-navy-900/75 dark:text-white/75"
             >
-              Vereinfachte Berechnung für 2026 (Steuerklasse {klasse}
-              {kinderlos ? ", kinderlos über 23" : ""}). Zu versteuerndes Einkommen:{" "}
-              {fmtEUR(result.zve)} €/Jahr. Krankenversicherung mit dem
-              durchschnittlichen Zusatzbeitrag 2026 (2,9 %); Ihre Kasse kann
-              abweichen. Keine Lohnabrechnung, keine Steuerberatung.
+              Berechnung nach dem amtlichen Programmablaufplan (PAP) 2026 des
+              BMF inkl. Vorsorgepauschale (Steuerklasse {klasse}
+              {kinderlos && kinder === 0 ? ", kinderlos über 23" : ""}
+              {kinder > 0 ? `, ${kinder} Kind${kinder > 1 ? "er" : ""}` : ""}
+              {sachsen ? ", Sachsen" : ""}). Annahmen: gesetzlich versichert,
+              durchschnittlicher Zusatzbeitrag 2026 (2,9 % — Ihre Kasse kann
+              abweichen), keine ELStAM-Freibeträge, keine
+              Kirchensteuer-Kappung. Keine Lohnabrechnung, keine
+              Steuerberatung.
             </p>
           </>
         )}

@@ -13,7 +13,7 @@ const STATIC_PAGES = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date("2026-12-11T00:00:00+01:00");
+  const now = new Date("2026-12-13T00:00:00+01:00");
   return [
     ...STATIC_PAGES.map((p) => ({
       url: `${SITE.url}${p.path}`,
