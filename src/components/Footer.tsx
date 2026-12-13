@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/data";
-import { LogoIcon } from "./Icons";
+import { LogoIcon, SiteName } from "./Icons";
 import { ResetSettingsButton } from "./CookieBar";
 
 /** Kompakte Fußzeile (Navy-Demo: tiefes Navy):
@@ -13,9 +13,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoIcon className="h-8 w-8" />
-            <span className="text-base font-bold text-white">
-              RechnerOnlineKostenlos<span className="text-gold-400">.com</span>
-            </span>
+            <SiteName className="text-base text-white" />
           </Link>
           <p className="max-w-xl text-center text-sm leading-relaxed text-white/70 sm:text-right">
             Kostenlose Online-Rechner für Deutschland. Alle Berechnungen laufen

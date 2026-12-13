@@ -15,6 +15,16 @@ export function LogoIcon({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
+/** Markenname mit 3D-Effekt: „Online" blau abgesetzt (wie Logo-Vorlage). */
+export function SiteName({ className = "", comClassName = "text-gold-400" }: { className?: string; comClassName?: string }) {
+  return (
+    <span className={`logo-3d ${className}`}>
+      Rechner<span className="logo-3d-accent">Online</span>Kostenlos
+      <span className={comClassName}>.com</span>
+    </span>
+  );
+}
+
 export function CalcIcon({ slug, className = "h-8 w-8" }: { slug: string; className?: string }) {
   const common = { className, "aria-hidden": true as const, viewBox: "0 0 32 32", fill: "none" };
   switch (slug) {
@@ -22,8 +32,7 @@ export function CalcIcon({ slug, className = "h-8 w-8" }: { slug: string; classN
       return (
         <svg {...common}>
           <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="2" />
-          <path d="M16 8v16M11 12h10M11 20h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M8 16h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
+          <path d="M21.5 11.5c-1.4-1.9-3.5-2.8-5.7-2.8-3.6 0-6.3 3.2-6.3 7.3s2.7 7.3 6.3 7.3c2.2 0 4.3-.9 5.7-2.8M6.5 13.8h6.8M6.5 18.2h6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       );
     case "prozentrechner":
@@ -51,23 +60,25 @@ export function CalcIcon({ slug, className = "h-8 w-8" }: { slug: string; classN
     case "stundenlohnrechner":
       return (
         <svg {...common}>
-          <path d="M8 5h16l-8 11 8 11H8l8-11z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          <rect x="4" y="11" width="24" height="15" rx="2.5" stroke="currentColor" strokeWidth="2" />
+          <path d="M11 11V8.5A2.5 2.5 0 0 1 13.5 6h5A2.5 2.5 0 0 1 21 8.5V11M4 17.5h24" stroke="currentColor" strokeWidth="2" />
+          <rect x="13.5" y="15.5" width="5" height="4" rx="1" stroke="currentColor" strokeWidth="2" />
         </svg>
       );
     case "rentenrechner":
       return (
         <svg {...common}>
-          <path d="M7 27V15a9 9 0 0 1 18 0v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M4 27h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M16 15v6M12.5 18h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M5 27h22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M9 27v-7M16 27V14M23 27V9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M7 16l7-4 6 2.5L26 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     default:
       return (
         <svg {...common}>
-          <rect x="6" y="4" width="20" height="24" rx="3" stroke="currentColor" strokeWidth="2" />
-          <rect x="10" y="8" width="12" height="4" rx="1" fill="currentColor" />
-          <path d="M10 16h3M14.5 16h3M19 16h3M10 21h3M14.5 21h3M19 21h3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <rect x="7" y="3.5" width="18" height="25" rx="3" stroke="currentColor" strokeWidth="2" />
+          <rect x="10.5" y="7" width="11" height="4.5" rx="1" fill="currentColor" />
+          <path d="M11 16h.01M16 16h.01M21 16h.01M11 20.5h.01M16 20.5h.01M21 20.5h.01M11 25h.01M16 25h.01M21 25h.01" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
         </svg>
       );
   }

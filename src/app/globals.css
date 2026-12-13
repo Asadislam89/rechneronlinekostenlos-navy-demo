@@ -96,3 +96,42 @@ input[type="number"] {
     radial-gradient(rgba(163,184,213,.22) 1px, transparent 1px) 0 0 / 18px 18px,
     linear-gradient(135deg, #101D3C 0%, #1A3D63 62%, #1D6AC4 130%);
 }
+
+/* ===== 3D-Logo (14.12.2026, nur Demo): ubhra hua naam, saaf parhna =====
+   Schicht-Schatten: helle Oberkante + dunkle Extrusion + weicher Schatten.
+   „Online" in hellem Blau-Verlauf — #1D6AC4 allein hätte auf Navy nur
+   ~3,1:1 Kontrast, der Verlauf bleibt über ~4,5:1 lesbar. */
+.logo-3d {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-shadow:
+    0 1px 0 rgba(179, 207, 229, 0.35),
+    0 2px 0 rgba(10, 25, 49, 0.65),
+    0 3px 5px rgba(0, 0, 0, 0.45);
+}
+.logo-3d-accent {
+  color: #5ea8e8;
+  background: linear-gradient(180deg, #8fc4f5 0%, #5ea8e8 55%, #3d94e6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* text-shadow würde durch die transparente Füllung durchscheinen —
+     stattdessen dezenter drop-shadow für die Tiefe. */
+  text-shadow: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+/* Look 1 „Großer Hero" (14.12.2026, Demo): tiefer Navy-Verlauf wie
+   public/looks/look-01.html, Karten überlappen den Hero unten. */
+.hero-look1 {
+  background: linear-gradient(130deg, #0a1931 0%, #101d3c 45%, #1a3d63 80%, #1d6ac4 140%);
+}
+.dark .hero-look1 {
+  background: linear-gradient(130deg, #060f22 0%, #0a1931 45%, #101d3c 80%, #1a3d63 140%);
+}
+/* Hero-Überschrift: derselbe 3D-Effekt, feiner dosiert. */
+.hero-3d {
+  text-shadow:
+    0 1px 0 rgba(179, 207, 229, 0.28),
+    0 2px 0 rgba(10, 25, 49, 0.55),
+    0 5px 16px rgba(0, 0, 0, 0.38);
+}

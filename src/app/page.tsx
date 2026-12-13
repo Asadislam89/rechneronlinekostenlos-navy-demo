@@ -6,6 +6,7 @@ import { SearchBox } from "@/components/Header";
 import { AllCalculatorsGrid } from "@/components/CalcShell";
 import { CalcIcon, CheckIcon } from "@/components/Icons";
 import { NewsSection } from "@/components/NewsSection";
+import { bruttoNetto, fmtEUR } from "@/lib/calc";
 
 export const metadata: Metadata = {
   title: "Kostenlose Online-Rechner für Deutschland",
@@ -43,82 +44,100 @@ function HomeJsonLd() {
 }
 
 const POPULAR_PILLS = [
-  { label: "Brutto-Netto-Rechner 2026", href: "/rechner/brutto-netto-rechner-2026", icon: "€" },
-  { label: "Stundenlohnrechner", href: "/rechner/stundenlohnrechner", icon: "€" },
-  { label: "Prozentrechner", href: "/rechner/prozentrechner", icon: "%" },
-  { label: "Mehrwertsteuer-Rechner", href: "/rechner/mehrwertsteuer-rechner", icon: "§" },
+  { label: "Brutto-Netto-Rechner", href: "/rechner/brutto-netto-rechner-2026" },
+  { label: "Prozentrechner", href: "/rechner/prozentrechner" },
+  { label: "MwSt-Rechner", href: "/rechner/mehrwertsteuer-rechner" },
+  { label: "Arbeitszeitrechner", href: "/rechner/arbeitszeitrechner" },
 ];
+
+/** Hero-Beispiel aus der echten Funktion: 4.500 €, Steuerklasse I, kinderlos. */
+const HERO_BEISPIEL = bruttoNetto({ brutto: 4500, steuerklasse: "1", kirchensteuer: 0, kinderlos: true });
 
 export default function Home() {
   return (
     <>
       <HomeJsonLd />
-      {/* HERO — Navy-Verlauf (Demo), kompakt, damit die erste Karte auf der ersten Bildschirmseite erscheint */}
-      <section className="hero-navy text-white">
-        <div className="hero-dots">
-          <div className="mx-auto max-w-4xl px-4 py-5 text-center sm:px-6 sm:py-10 lg:py-12">
-            <span className="inline-block rounded-full border border-gold-400/60 bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-400 sm:px-4 sm:py-1.5 sm:text-sm">
-              {CALCULATORS.length} kostenlose Rechner · ohne Anmeldung
-            </span>
-            <h1 className="mt-3 text-[25px] font-extrabold leading-snug sm:text-5xl sm:mt-4 tracking-tight sm:text-5xl">
-              Der richtige Rechner für jede Frage.
-            </h1>
-            <p className="mx-auto mt-2 max-w-2xl text-[12.5px] leading-snug sm:mt-3 sm:leading-relaxed sm:text-lg text-white/85 sm:text-lg">
-              Schnell, kostenlos und ohne Anmeldung. Finden Sie den passenden
-              Rechner für Lohn, Rente, Prozent, Mehrwertsteuer und Zeit.
-            </p>
-            <div className="mx-auto mt-4 max-w-2xl sm:mt-5">
-              <SearchBox showButton placeholder="Rechner suchen … z. B. Brutto-Netto, Prozent, MwSt." />
+      {/* HERO — Look 1 „Großer Hero" (Demo, 14.12.2026): großer Verlauf,
+          linke Spalte mit Suche, rechte Glas-Karte mit Live-Beispiel.
+          Die Rechner-Karten überlappen den Hero unten. */}
+      <section className="hero-look1 relative overflow-hidden text-white">
+        <div className="hero-dots absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-28 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-36">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+            <div>
+              <p className="text-sm font-bold tracking-wide text-[#B3CFE5]">
+                Kostenlos · Ohne Anmeldung · Kein Tracking
+              </p>
+              <h1 className="hero-3d mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
+                Rechnen Sie Ihr Geld — einfach und genau.
+              </h1>
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B3CFE5]">
+                {CALCULATORS.length === 7 ? "Sieben" : CALCULATORS.length} kostenlose Rechner für Gehalt,
+                Steuern, Rente und Alltag. Mit den amtlichen Werten für 2026.
+              </p>
+              <div className="mt-7 max-w-xl">
+                <SearchBox large showButton placeholder="Rechner suchen …" />
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2.5" aria-label="Rechner-Schnellwahl">
+                {POPULAR_PILLS.map((pill) => (
+                  <Link
+                    key={pill.label}
+                    href={pill.href}
+                    className="flex min-h-11 items-center rounded-full border border-[#B3CFE5]/55 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+                  >
+                    {pill.label}
+                  </Link>
+                ))}
+              </div>
             </div>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:mt-4 sm:gap-2" aria-label="Rechner-Schnellwahl">
-              {POPULAR_PILLS.map((p) => (
-                <Link
-                  key={p.label}
-                  href={p.href}
-                  className="flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[13px] font-medium sm:px-3.5 sm:py-2.5 sm:text-sm text-navy-900 shadow-sm transition hover:bg-navy-850/10"
-                >
-                  <span className="font-bold text-gold-600" aria-hidden="true">{p.icon}</span>
-                  {p.label}
-                </Link>
-              ))}
-            </div>
-            <dl className="mx-auto mt-4 grid max-w-lg grid-cols-3 divide-x divide-white/20 sm:mt-7" aria-label="Auf einen Blick">
-              {[
-                { v: String(CALCULATORS.length), l: "Rechner" },
-                { v: "0 €", l: "Kosten" },
-                { v: "100 %", l: "im Browser" },
-              ].map((x) => (
-                <div key={x.l} className="flex flex-col px-2">
-                  <dt className="order-2 mt-0.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A3B8D5]">{x.l}</dt>
-                  <dd className="num order-1 text-xl font-extrabold sm:text-2xl">{x.v}</dd>
+            {/* Glas-Beispielkarte: Werte aus der echten Rechenfunktion */}
+            <div className="rounded-3xl border border-[#B3CFE5]/40 bg-white/10 p-6 shadow-2xl backdrop-blur sm:p-7">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.09em] text-[#B3CFE5]">
+                Beispiel · Brutto-Netto 2026
+              </p>
+              <dl className="num mt-5 space-y-2.5 text-base">
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt>Brutto</dt>
+                  <dd className="shrink-0 whitespace-nowrap font-bold">{fmtEUR(HERO_BEISPIEL.brutto)} €</dd>
                 </div>
-              ))}
-            </dl>
-            <div className="tick-line-light mx-auto mt-4 max-w-lg sm:mt-7" aria-hidden="true" />
+                <div className="flex items-baseline justify-between gap-4 text-[#B3CFE5]">
+                  <dt className="min-w-0 leading-snug">Steuern &amp; Sozialabgaben</dt>
+                  <dd className="shrink-0 whitespace-nowrap">− {fmtEUR(HERO_BEISPIEL.brutto - HERO_BEISPIEL.netto)} €</dd>
+                </div>
+              </dl>
+              <div className="num mt-5 flex flex-wrap items-baseline justify-between gap-2 border-t border-[#B3CFE5]/40 pt-5">
+                <span className="font-bold">Ihr Netto</span>
+                <span className="text-4xl font-extrabold tracking-tight">{fmtEUR(HERO_BEISPIEL.netto)} €</span>
+              </div>
+              <svg viewBox="0 0 320 70" className="mt-4 w-full" aria-hidden="true">
+                <polyline points="0,58 50,48 100,52 150,34 200,38 250,20 312,12" fill="none" stroke="#B3CFE5" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="312" cy="12" r="5" fill="#fff" />
+              </svg>
+              <p className="mt-2 text-[13px] leading-relaxed text-[#B3CFE5]">
+                Steuerklasse I, kinderlos — amtlicher Programmablaufplan 2026.
+              </p>
+              <Link href="/rechner/brutto-netto-rechner-2026" className="mt-3 inline-block text-sm font-bold text-white underline decoration-[#B3CFE5]/60 underline-offset-4 hover:decoration-white">
+                Eigenes Netto berechnen →
+              </Link>
+            </div>
+          </div>
+
+          {/* Überschrift der Karten-Sektion (im Hero, Karten überlappen) */}
+          <div className="mt-14 lg:mt-16">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B3CFE5]">Rechner</p>
+            <h2 id="beliebt-titel" className="hero-3d mt-1 text-2xl font-bold sm:text-3xl">
+              Alle Rechner im Überblick
+            </h2>
+            <p className="mt-2 text-sm text-white/80">
+              Alle {CALCULATORS.length} Rechner · kostenlos · ohne Anmeldung · Stand: {SITE.updated}
+            </p>
           </div>
         </div>
       </section>
 
-      {/* TRUST-LEISTE (eine Zeile, Blueprint) */}
-      <section className="bg-[#E3EDF7] dark:bg-navy-950">
-        <p className="mx-auto max-w-7xl py-2.5 pl-4 pr-32 text-left text-[13px] sm:px-6 sm:text-center lg:px-8 font-bold sm:py-3 sm:text-sm text-navy-900 sm:px-6 lg:px-8 dark:text-white">
-          Kostenlos · <span className="hidden sm:inline">Ohne Anmeldung · Kein Tracking · </span>Stand: <span className="sm:hidden">{SITE.updatedShort}</span><span className="hidden sm:inline">{SITE.updated}</span>
-        </p>
-      </section>
-
-      {/* BELIEBTE RECHNER */}
-      <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8" aria-labelledby="beliebt-titel">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-600 dark:text-gold-400">Rechner</p>
-        <h2 id="beliebt-titel" className="mt-1 text-[22px] font-bold sm:text-3xl">
-          Alle Rechner im Überblick
-        </h2>
-        <div className="tick-line mt-3 w-40" aria-hidden="true" />
-        <p className="mt-2 text-sm text-navy-900/75 dark:text-white/75">
-          Alle {CALCULATORS.length} Rechner · kostenlos · ohne Anmeldung
-        </p>
-        <div className="mt-4 sm:mt-6">
-          <AllCalculatorsGrid />
-        </div>
+      {/* RECHNER-KARTEN — News-Card-Stil, überlappen den Hero (Look 1) */}
+      <section className="relative z-10 mx-auto -mt-16 max-w-7xl px-4 pb-12 sm:px-6 lg:-mt-24 lg:px-8" aria-labelledby="beliebt-titel">
+        <AllCalculatorsGrid newsStyle />
       </section>
 
       {/* KATEGORIEN */}

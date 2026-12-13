@@ -11,12 +11,12 @@ function liveExample(slug: string): { main: string; sub?: string } | null {
       return { main: `3.500 € brutto → ${fmtEUR(netto)} € netto`, sub: "Steuerklasse I · amtlicher Programmablaufplan 2026" };
     }
     case "prozentrechner":
-      return { main: `19 % von 250 € = ${fmtEUR(prozentwert(19, 250))} €` };
+      return { main: `20 % von 250 € = ${fmtEUR(prozentwert(20, 250))} €`, sub: "Prozentwert, Prozentsatz, Rabatt & Aufschlag" };
     case "mehrwertsteuer-rechner":
-      return { main: `19 % MwSt. auf 100 € = ${fmtEUR(mwst(100, 19, "netto").brutto)} € brutto` };
+      return { main: `19 % MwSt. auf 100 € = ${fmtEUR(mwst(100, 19, "netto").brutto)} € brutto`, sub: "Auch 7 % und Brutto → Netto" };
     case "arbeitszeitrechner": {
       const r = arbeitszeit("08:30", "17:00", 30, 8);
-      return { main: `08:30 – 17:00 mit 30 min Pause = ${fmtNum(r.arbeitDezimal, 1)} h` };
+      return { main: `08:30 – 17:00 mit 30 min Pause = ${fmtNum(r.arbeitDezimal, 1)} h`, sub: `${r.arbeit} Minuten reine Arbeitszeit` };
     }
     case "stundenlohnrechner": {
       const r = stundenlohn({ monatsbrutto: 3000, wochenstunden: 40, urlaubstage: 30 });
@@ -28,7 +28,7 @@ function liveExample(slug: string): { main: string; sub?: string } | null {
     }
     case "taschenrechner-online": {
       const v = evalExpr("1234+567-90") ?? 0;
-      return { main: `1.234 + 567 − 90 = ${fmtEUR(v, 0)}` };
+      return { main: `1.234 + 567 − 90 = ${fmtEUR(v, 0)}`, sub: "Grundrechenarten & Prozent, direkt im Browser" };
     }
     default:
       return null;
@@ -249,7 +249,108 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
   );
 }
 
-export function AllCalculatorsGrid({ hideAllLink = false }: { hideAllLink?: boolean }) {
+/** Badge oben links auf der News-Style-Karte (Startseite, Demo). */
+const CARD_BADGE: Record<string, string> = {
+  "brutto-netto-rechner-2026": "2026",
+  prozentrechner: "Kostenlos",
+  "mehrwertsteuer-rechner": "19 % & 7 %",
+  arbeitszeitrechner: "Kostenlos",
+  stundenlohnrechner: "Mindestlohn 2026",
+  rentenrechner: "Rentenwert 2026",
+  "taschenrechner-online": "Kostenlos",
+};
+
+/** Rechner-Karte im News-Card-Stil: oben Navy-Fläche mit großem Icon +
+    Badge, unten weiß mit Kategorie, Titel und Live-Beispiel. */
+export function NewsStyleCard({ calc }: { calc: CalculatorMeta }) {
+  const example = liveExample(calc.slug);
+  return (
+    <Link
+      href={calcUrl(calc.slug)}
+      className="group flex flex-col overflow-hidden rounded-[20px] border border-navy-900/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-navy-850"
+    >
+      <span className="news-visual relative flex h-36 items-center justify-center text-[#B3CFE5]">
+        <CalcIcon slug={calc.slug} className="h-16 w-16" />
+        <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy-900">
+          {CARD_BADGE[calc.slug] ?? "Kostenlos"}
+        </span>
+        <span className="absolute bottom-3 right-3 rounded bg-[#101D3C]/85 px-2 py-0.5 text-[11px] font-bold text-white">
+          Beispiel
+        </span>
+      </span>
+      <span className="flex flex-1 flex-col p-4">
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-gold-600 dark:text-gold-400">
+          {calc.category}
+        </span>
+        <span className="mt-1 text-lg font-bold leading-snug group-hover:text-gold-600 dark:group-hover:text-gold-300">
+          {calc.title}
+        </span>
+        <span className="mt-1.5 flex-1 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
+          {calc.description}
+        </span>
+        {example && (
+          <span className="num mt-3 block break-words border-l-4 border-gold-500 bg-[#EAF2FA] px-3 py-2.5 text-sm font-bold text-navy-900 dark:bg-white/5 dark:text-white">
+            {example.main}
+            {example.sub && (
+              <span className="mt-0.5 block text-xs font-normal text-navy-900/75 dark:text-white/75">
+                {example.sub}
+              </span>
+            )}
+          </span>
+        )}
+        <span className="mt-3 text-sm font-bold text-gold-600 group-hover:underline dark:text-gold-400">
+          Berechnen →
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export function AllCalculatorsGrid({ hideAllLink = false, newsStyle = false }: { hideAllLink?: boolean; newsStyle?: boolean }) {
+  if (newsStyle) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {CALCULATORS.map((c) => (
+          <NewsStyleCard key={c.slug} calc={c} />
+        ))}
+        {!hideAllLink && (
+          <Link
+            href="/alle-rechner"
+            className="group flex flex-col overflow-hidden rounded-[20px] border border-navy-900/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-navy-850"
+          >
+            <span className="news-visual relative flex h-36 items-center justify-center text-[#B3CFE5]">
+              <svg viewBox="0 0 32 32" className="h-16 w-16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="5" y="5" width="9" height="9" rx="2" />
+                <rect x="18" y="5" width="9" height="9" rx="2" />
+                <rect x="5" y="18" width="9" height="9" rx="2" />
+                <rect x="18" y="18" width="9" height="9" rx="2" />
+              </svg>
+              <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy-900">
+                {CALCULATORS.length} Rechner
+              </span>
+              <span className="absolute bottom-3 right-3 rounded bg-[#101D3C]/85 px-2 py-0.5 text-[11px] font-bold text-white">
+                Übersicht
+              </span>
+            </span>
+            <span className="flex flex-1 flex-col p-4">
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-gold-600 dark:text-gold-400">
+                Alle Kategorien
+              </span>
+              <span className="mt-1 text-lg font-bold leading-snug group-hover:text-gold-600 dark:group-hover:text-gold-300">
+                Alle Rechner ansehen
+              </span>
+              <span className="mt-1.5 flex-1 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
+                Alle {CALCULATORS.length} kostenlosen Rechner auf einen Blick — kostenlos, ohne Anmeldung, direkt im Browser.
+              </span>
+              <span className="mt-3 text-sm font-bold text-gold-600 group-hover:underline dark:text-gold-400">
+                Zur Übersicht →
+              </span>
+            </span>
+          </Link>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {CALCULATORS.map((c) => (

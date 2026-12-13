@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CALCULATORS } from "@/lib/data";
-import { CalcIcon, CloseIcon, LogoIcon, MenuIcon, SearchIcon, SunMoonIcon } from "./Icons";
+import { CalcIcon, CloseIcon, LogoIcon, MenuIcon, SearchIcon, SiteName, SunMoonIcon } from "./Icons";
 import { toggleTheme } from "./Providers";
 
 const NAV = [
@@ -18,11 +18,13 @@ export function SearchBox({
   placeholder = "Rechner suchen…",
   autoFocus = false,
   showButton = false,
+  large = false,
   onNavigate,
 }: {
   placeholder?: string;
   autoFocus?: boolean;
   showButton?: boolean;
+  large?: boolean;
   onNavigate?: () => void;
 }) {
   const router = useRouter();
@@ -56,7 +58,7 @@ export function SearchBox({
 
   return (
     <div ref={boxRef} className="relative w-full">
-      <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-lg ring-1 ring-black/5 dark:bg-white dark:shadow-black/40">
+      <div className={`flex items-center gap-2 rounded-full bg-white shadow-lg ring-1 ring-black/5 dark:bg-white dark:shadow-black/40 ${large ? "py-2 pl-5 pr-2 shadow-[0_20px_44px_rgba(0,0,0,0.35)]" : "px-4 py-2.5"}`}>
         <span className="text-gold-600">
           <SearchIcon className="h-5 w-5" />
         </span>
@@ -74,7 +76,7 @@ export function SearchBox({
           }}
           placeholder={placeholder}
           aria-label="Rechner suchen"
-          className="w-full bg-transparent text-sm text-navy-900 outline-none placeholder:text-navy-900/70"
+          className={`w-full min-w-0 bg-transparent text-navy-900 outline-none placeholder:text-navy-900/70 ${large ? "py-2 text-base" : "text-sm"}`}
         />
         {q && (
           <button
@@ -90,7 +92,7 @@ export function SearchBox({
           <button
             type="button"
             onClick={() => results.length > 0 && go(`/rechner/${results[0].slug}`)}
-            className="shrink-0 rounded-full bg-navy-850 px-5 py-1.5 text-sm font-bold text-white transition hover:bg-navy-800"
+            className={large ? "shrink-0 rounded-full bg-gold-500 px-6 py-3 text-base font-extrabold text-white transition hover:bg-navy-850 sm:px-8" : "shrink-0 rounded-full bg-navy-850 px-5 py-1.5 text-sm font-bold text-white transition hover:bg-navy-800"}
           >
             Suchen
           </button>
@@ -146,9 +148,7 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-1.5 px-3 min-[420px]:gap-2 sm:gap-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="RechnerOnlineKostenlos — Startseite">
           <LogoIcon className="h-8 w-8" />
-          <span className="text-[13px] font-bold tracking-tight min-[420px]:text-sm sm:text-lg">
-            RechnerOnlineKostenlos<span className="hidden text-gold-400 min-[420px]:inline">.com</span>
-          </span>
+          <SiteName className="text-[13px] min-[420px]:text-sm sm:text-lg" comClassName="hidden text-gold-400 min-[420px]:inline" />
         </Link>
 
         <nav className="ml-4 hidden items-center gap-6 lg:flex" aria-label="Hauptnavigation">
