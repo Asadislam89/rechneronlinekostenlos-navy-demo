@@ -72,3 +72,27 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* ===== V2 (14.12.2026, nur Demo): eigene Identität „Rechenlinie" =====
+   Tick-Marken wie auf einem Lineal/Prozentskala — unser Motiv auf
+   Kartenkanten, Überschriften und Ergebnis-Panel. Farben unverändert. */
+.tick-line {
+  height: 6px;
+  background:
+    repeating-linear-gradient(to right, #1D6AC4 0 2px, transparent 2px 14px) bottom / 100% 6px no-repeat,
+    linear-gradient(to right, #1A3D63, #1D6AC4) bottom / 100% 2px no-repeat;
+}
+.tick-line-light {
+  height: 6px;
+  background:
+    repeating-linear-gradient(to right, rgba(179,207,229,.85) 0 2px, transparent 2px 14px) bottom / 100% 6px no-repeat,
+    linear-gradient(to right, rgba(163,184,213,.5), rgba(29,106,196,.9)) bottom / 100% 2px no-repeat;
+}
+.num { font-variant-numeric: tabular-nums; }
+::selection { background: #1D6AC4; color: #fff; }
+:focus-visible { outline: 3px solid #1D6AC4; outline-offset: 2px; border-radius: 4px; }
+.news-visual {
+  background:
+    radial-gradient(rgba(163,184,213,.22) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(135deg, #101D3C 0%, #1A3D63 62%, #1D6AC4 130%);
+}

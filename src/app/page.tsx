@@ -5,6 +5,7 @@ import { calcUrl } from "@/lib/data";
 import { SearchBox } from "@/components/Header";
 import { AllCalculatorsGrid } from "@/components/CalcShell";
 import { CalcIcon, CheckIcon } from "@/components/Icons";
+import { NewsSection } from "@/components/NewsSection";
 
 export const metadata: Metadata = {
   title: "Kostenlose Online-Rechner für Deutschland",
@@ -81,22 +82,37 @@ export default function Home() {
                 </Link>
               ))}
             </div>
+            <dl className="mx-auto mt-4 grid max-w-lg grid-cols-3 divide-x divide-white/20 sm:mt-7" aria-label="Auf einen Blick">
+              {[
+                { v: String(CALCULATORS.length), l: "Rechner" },
+                { v: "0 €", l: "Kosten" },
+                { v: "100 %", l: "im Browser" },
+              ].map((x) => (
+                <div key={x.l} className="flex flex-col px-2">
+                  <dt className="order-2 mt-0.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A3B8D5]">{x.l}</dt>
+                  <dd className="num order-1 text-xl font-extrabold sm:text-2xl">{x.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="tick-line-light mx-auto mt-4 max-w-lg sm:mt-7" aria-hidden="true" />
           </div>
         </div>
       </section>
 
       {/* TRUST-LEISTE (eine Zeile, Blueprint) */}
       <section className="bg-[#E3EDF7] dark:bg-navy-950">
-        <p className="mx-auto max-w-7xl px-4 py-2.5 text-center text-[13px] font-bold sm:py-3 sm:text-sm text-navy-900 sm:px-6 lg:px-8 dark:text-white">
-          Kostenlos · Ohne Anmeldung · Kein Tracking · Stand: <span className="sm:hidden">{SITE.updatedShort}</span><span className="hidden sm:inline">{SITE.updated}</span>
+        <p className="mx-auto max-w-7xl py-2.5 pl-4 pr-32 text-left text-[13px] sm:px-6 sm:text-center lg:px-8 font-bold sm:py-3 sm:text-sm text-navy-900 sm:px-6 lg:px-8 dark:text-white">
+          Kostenlos · <span className="hidden sm:inline">Ohne Anmeldung · Kein Tracking · </span>Stand: <span className="sm:hidden">{SITE.updatedShort}</span><span className="hidden sm:inline">{SITE.updated}</span>
         </p>
       </section>
 
       {/* BELIEBTE RECHNER */}
       <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8" aria-labelledby="beliebt-titel">
-        <h2 id="beliebt-titel" className="text-[22px] font-bold sm:text-3xl">
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-600 dark:text-gold-400">Rechner</p>
+        <h2 id="beliebt-titel" className="mt-1 text-[22px] font-bold sm:text-3xl">
           Alle Rechner im Überblick
         </h2>
+        <div className="tick-line mt-3 w-40" aria-hidden="true" />
         <p className="mt-2 text-sm text-navy-900/75 dark:text-white/75">
           Alle {CALCULATORS.length} Rechner · kostenlos · ohne Anmeldung
         </p>
@@ -133,6 +149,9 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* NEWS — Dummy/Beispielansicht (V2) */}
+      <NewsSection />
 
       {/* TRUST STRIP — Verlässliche Datenquellen */}
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8" aria-labelledby="quellen-titel">

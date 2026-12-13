@@ -214,10 +214,16 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
   return (
     <Link
       href={calcUrl(calc.slug)}
-      className="group relative flex flex-col rounded-[20px] border border-navy-900/10 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-navy-850"
+      className="group relative flex flex-col overflow-hidden rounded-[20px] border border-navy-900/10 bg-white p-5 pt-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-navy-850"
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400">
-        <CalcIcon slug={calc.slug} className="h-8 w-8" />
+      <span className="tick-line absolute inset-x-0 top-0" aria-hidden="true" />
+      <span className="flex items-start justify-between gap-3">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-500/15 text-gold-600 dark:text-gold-400">
+          <CalcIcon slug={calc.slug} className="h-8 w-8" />
+        </span>
+        <span className="rounded-full bg-[#E3EDF7] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy-900 dark:bg-white/10 dark:text-white">
+          {calc.category}
+        </span>
       </span>
       <span className="mt-4 text-lg font-bold leading-snug group-hover:text-gold-600 dark:group-hover:text-gold-300">
         {calc.title}
@@ -226,7 +232,8 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
         {calc.description}
       </span>
       {example && (
-        <span className="mt-4 rounded-xl bg-[#EAF2FA] px-3 py-2.5 text-sm font-semibold text-navy-900 dark:bg-white/5 dark:text-white">
+        <span className="num mt-4 block border-l-4 border-gold-500 bg-[#EAF2FA] px-3 py-2.5 text-sm font-bold text-navy-900 dark:bg-white/5 dark:text-white">
+          <span className="mb-0.5 block text-[10px] font-extrabold uppercase tracking-[0.16em] text-gold-600 dark:text-gold-400">Beispiel</span>
           {example.main}
           {example.sub && (
             <span className="mt-0.5 block text-xs font-normal text-navy-900/75 dark:text-white/75">

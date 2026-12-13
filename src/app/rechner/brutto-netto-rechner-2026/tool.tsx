@@ -144,7 +144,9 @@ export default function BruttoNettoTool() {
           </p>
         ) : (
           <>
-            <h2 className="text-lg font-bold">Ihr Ergebnis (monatlich)</h2>
+            <div className="overflow-hidden rounded-2xl bg-navy-900 px-5 pb-5 pt-6 text-white dark:bg-navy-950">
+              <span className="tick-line-light -mx-5 -mt-6 mb-4 block" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#A3B8D5]">Ihr Ergebnis (monatlich)</h2>
             {/*
               key an den angezeigten Werten: React baut diese Zeilen bei jeder
               Änderung neu auf, damit der angezeigte Wert nie hinter den
@@ -152,17 +154,18 @@ export default function BruttoNettoTool() {
             */}
             <p
               key={`netto-${result.netto}-${result.nettoJahr}-${result.abgabenProzent}`}
-              className="mt-2 text-3xl font-extrabold text-gold-600 sm:text-4xl dark:text-gold-400"
+              className="num mt-2 text-3xl font-extrabold text-white sm:text-4xl"
             >
               Nettogehalt: {fmtEUR(result.netto)} €
             </p>
             <p
               key={`jahr-${result.nettoJahr}`}
-              className="mt-1 text-sm text-navy-900/75 dark:text-white/75"
+              className="num mt-1 text-sm text-[#B3CFE5]"
             >
               = {fmtEUR(result.nettoJahr)} € pro Jahr · Abgaben {fmtEUR(result.abgabenProzent, 1)} %
             </p>
-            <table className="mt-4 w-full text-sm">
+            </div>
+            <table className="num mt-4 w-full text-sm">
               <tbody>
                 {row("Bruttogehalt", `${fmtEUR(result.brutto)} €`)}
                 {row("− Lohnsteuer", `− ${fmtEUR(result.steuerMonat)} €`)}
