@@ -21,7 +21,7 @@ interface Nachricht {
 
 const BEGRUESSUNG: Nachricht = {
   von: "bot",
-  text: "Hallo! Ich bin der automatische Hilfe-Assistent dieser Website — kein Mensch. Ich helfe Ihnen, den passenden unserer 7 Rechner zu finden. Bitte schreiben Sie keine persönlichen Daten in den Chat. Wobei kann ich helfen?",
+  text: "Hallo! Ich bin der automatische Hilfe-Assistent dieser Website — kein Mensch. Ich helfe Ihnen, den passenden unserer 8 Rechner zu finden. Bitte schreiben Sie keine persönlichen Daten in den Chat. Wobei kann ich helfen?",
 };
 
 /** Bekannte Pfade der Website in KI-Antworten als Links darstellen. */

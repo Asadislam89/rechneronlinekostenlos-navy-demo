@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, rentenSchaetzung, stundenlohn } from "@/lib/calc";
+import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, rentenSchaetzung, stundenlohn, wunschnetto } from "@/lib/calc";
 
 /** Live-Beispiele für die Startseiten-Karten — aus den echten Rechenfunktionen
     berechnet (keine hartcodierten Zahlen), Standardeingaben der Tools. */
@@ -9,6 +9,10 @@ function liveExample(slug: string): { main: string; sub?: string } | null {
     case "brutto-netto-rechner-2026": {
       const netto = bruttoNetto({ brutto: 3500, steuerklasse: "1", kirchensteuer: 0, kinderlos: false }).netto;
       return { main: `3.500 € brutto → ${fmtEUR(netto)} € netto`, sub: "Steuerklasse I · amtlicher Programmablaufplan 2026" };
+    }
+    case "wunschnetto-rechner": {
+      const r = wunschnetto({ netto: 2500, steuerklasse: "1", kirchensteuer: 0, kinderlos: false });
+      return { main: `2.500 € Wunschnetto → ${fmtEUR(r.brutto)} € brutto nötig`, sub: "Steuerklasse I · amtlicher Programmablaufplan 2026" };
     }
     case "prozentrechner":
       return { main: `20 % von 250 € = ${fmtEUR(prozentwert(20, 250))} €`, sub: "Prozentwert, Prozentsatz, Rabatt & Aufschlag" };
@@ -252,6 +256,7 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
 /** Badge oben links auf der News-Style-Karte (Startseite, Demo). */
 const CARD_BADGE: Record<string, string> = {
   "brutto-netto-rechner-2026": "2026",
+  "wunschnetto-rechner": "Netto → Brutto",
   prozentrechner: "Kostenlos",
   "mehrwertsteuer-rechner": "19 % & 7 %",
   arbeitszeitrechner: "Kostenlos",

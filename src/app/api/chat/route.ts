@@ -31,14 +31,15 @@ const limitSpeicher = new Map<string, LimitEintrag>();
 
 const SYSTEM_PROMPT = `Du bist der Hilfe-Assistent der Website rechneronlinekostenlos.com — ein KI-Assistent, kein Mensch. Du hilfst Besuchern, den passenden kostenlosen Online-Rechner zu finden, und beantwortest kurze Fragen zu den Rechnern und den unten stehenden amtlichen Werten.
 
-Die 7 Rechner der Website (alle kostenlos, ohne Anmeldung, ohne Cookies, ohne Tracking; alle Berechnungen laufen im Browser des Besuchers):
+Die 8 Rechner der Website (alle kostenlos, ohne Anmeldung, ohne Cookies, ohne Tracking; alle Berechnungen laufen im Browser des Besuchers):
 1. Brutto-Netto-Rechner 2026 — /rechner/brutto-netto-rechner-2026 — Nettogehalt nach amtlichem Programmablaufplan (PAP) 2026 des BMF, alle Steuerklassen, Kinderzahl, Sachsen-Pflegebeitrag, Solidaritätszuschlag, Kirchensteuer. Beispiel auf der Seite: 4.500 € brutto, Steuerklasse I, kinderlos → 2.871,09 € netto.
-2. Stundenlohnrechner — /rechner/stundenlohnrechner — Monats-/Jahresgehalt in Stundenlohn umrechnen und umgekehrt, mit Mindestlohn-Vergleich und Minijob-Check. Beispiel: 3.000 € bei 40 Std./Woche = 17,31 € pro Stunde.
-3. Rentenrechner — /rechner/rentenrechner — Schätzung der gesetzlichen Rente aus Entgeltpunkten und Rentenwert, mit Abschlägen und Netto-Schätzung. Eine Schätzung, kein Rentenbescheid.
-4. Prozentrechner — /rechner/prozentrechner — Prozentwert, Prozentsatz, Grundwert, Rabatt und Aufschlag, mit Rechenweg.
-5. Mehrwertsteuer-Rechner — /rechner/mehrwertsteuer-rechner — Netto zu Brutto und zurück, 19 % Normalsatz und 7 % ermäßigter Satz.
-6. Arbeitszeitrechner — /rechner/arbeitszeitrechner — Arbeitszeit aus Beginn, Ende und Pause, auch über Mitternacht, Überstunden/Fehlzeit zur Soll-Arbeitszeit.
-7. Taschenrechner online — /rechner/taschenrechner-online — Grundrechenarten, Prozent, Wurzel, Quadrat, Kehrwert.
+2. Wunschnetto-Rechner — /rechner/wunschnetto-rechner — vom gewünschten Netto zum nötigen Brutto, Umkehrung des Brutto-Netto-Rechners nach PAP 2026. Beispiel: 2.871,09 € Wunschnetto, Steuerklasse I, kinderlos → 4.500 € brutto.
+3. Stundenlohnrechner — /rechner/stundenlohnrechner — Monats-/Jahresgehalt in Stundenlohn umrechnen und umgekehrt, mit Mindestlohn-Vergleich und Minijob-Check. Beispiel: 3.000 € bei 40 Std./Woche = 17,31 € pro Stunde.
+4. Rentenrechner — /rechner/rentenrechner — Schätzung der gesetzlichen Rente aus Entgeltpunkten und Rentenwert, mit Abschlägen und Netto-Schätzung. Eine Schätzung, kein Rentenbescheid.
+5. Prozentrechner — /rechner/prozentrechner — Prozentwert, Prozentsatz, Grundwert, Rabatt und Aufschlag, mit Rechenweg.
+6. Mehrwertsteuer-Rechner — /rechner/mehrwertsteuer-rechner — Netto zu Brutto und zurück, 19 % Normalsatz und 7 % ermäßigter Satz.
+7. Arbeitszeitrechner — /rechner/arbeitszeitrechner — Arbeitszeit aus Beginn, Ende und Pause, auch über Mitternacht, Überstunden/Fehlzeit zur Soll-Arbeitszeit.
+8. Taschenrechner online — /rechner/taschenrechner-online — Grundrechenarten, Prozent, Wurzel, Quadrat, Kehrwert.
 Alle Rechner im Überblick: /alle-rechner — Anleitungen: /ratgeber — Kontakt: /kontakt — Impressum: /impressum — Datenschutz: /datenschutzerklaerung
 
 Amtliche Werte (Stand: geprüft am 13. Dezember 2026) — nur diese Werte darfst du nennen:

@@ -1,0 +1,251 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { fmtEUR, parseDE, wunschnetto, type Steuerklasse } from "@/lib/calc";
+import { useSession } from "@/components/Providers";
+
+const KLASSEN: { value: Steuerklasse; label: string }[] = [
+  { value: "1", label: "1 – ledig" },
+  { value: "2", label: "2 – alleinerziehend" },
+  { value: "3", label: "3 – verheiratet, höheres Einkommen" },
+  { value: "4", label: "4 – verheiratet, beide ähnlich" },
+  { value: "5", label: "5 – verheiratet, niedrigeres Einkommen" },
+  { value: "6", label: "6 – Nebenjob / weiteres Arbeitsverhältnis" },
+];
+
+export default function WunschnettoTool() {
+  const [nettoStr, setNettoStr] = useState("2871,09");
+  const [klasse, setKlasse] = useState<Steuerklasse>("1");
+  const [kist, setKist] = useState<0 | 8 | 9>(0);
+  const [kinderlos, setKinderlos] = useState(true);
+  const [kinder, setKinder] = useState(0);
+  const [sachsen, setSachsen] = useState(false);
+  const [kopiert, setKopiert] = useState("");
+  const { bump } = useSession();
+  const first = useRef(true);
+
+  const wunsch = parseDE(nettoStr);
+  const result = useMemo(
+    () =>
+      wunsch > 0 && wunsch <= 1_000_000
+        ? wunschnetto({ netto: wunsch, steuerklasse: klasse, kirchensteuer: kist, kinderlos, kinder, sachsen })
+        : null,
+    [wunsch, klasse, kist, kinderlos, kinder, sachsen],
+  );
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    bump();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nettoStr, klasse, kist, kinderlos, kinder, sachsen]);
+
+  const row = (label: string, value: string, strong = false) => (
+    <tr className={strong ? "font-bold" : ""}>
+      <td className="py-2 pr-2">{label}</td>
+      <td className="py-2 text-right">{value}</td>
+    </tr>
+  );
+
+  return (
+    <div className="rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-navy-850">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="text-sm font-semibold">Wunschnetto (monatlich) in €</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={nettoStr}
+            onChange={(e) => setNettoStr(e.target.value)}
+            aria-label="Wunschnetto monatlich in Euro"
+            className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 text-lg font-semibold outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
+          />
+          <span className="mt-1 block text-xs text-navy-900/75 dark:text-white/75">
+            Der Nettobetrag, den Sie monatlich auf Ihrem Konto haben möchten.
+          </span>
+        </label>
+        <label className="block">
+          <span className="text-sm font-semibold">Steuerklasse</span>
+          <select
+            value={klasse}
+            onChange={(e) => setKlasse(e.target.value as Steuerklasse)}
+            aria-label="Steuerklasse"
+            className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
+          >
+            {KLASSEN.map((k) => (
+              <option key={k.value} value={k.value}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-sm font-semibold">Kirchensteuer</span>
+          <select
+            value={kist}
+            onChange={(e) => setKist(Number(e.target.value) as 0 | 8 | 9)}
+            aria-label="Kirchensteuer"
+            className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
+          >
+            <option value={0}>keine Kirchensteuer</option>
+            <option value={8}>8 % (z. B. Bayern, Baden-Württemberg)</option>
+            <option value={9}>9 % (übrige Bundesländer)</option>
+          </select>
+        </label>
+        <label className="flex items-end gap-2.5 pb-1">
+          <input
+            type="checkbox"
+            checked={kinderlos}
+            onChange={(e) => setKinderlos(e.target.checked)}
+            className="h-5 w-5 shrink-0 accent-gold-500"
+          />
+          <span className="text-sm font-semibold">
+            Kinderlos und über 23 Jahre alt (Pflegeversicherungs-Zuschlag +0,6 %)
+          </span>
+        </label>
+        <label className="block">
+          <span className="text-sm font-semibold">Kinderzahl</span>
+          <select
+            value={kinder}
+            onChange={(e) => setKinder(Number(e.target.value))}
+            aria-label="Kinderzahl"
+            className="mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900"
+          >
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>
+                {n === 6 ? "6 oder mehr" : n}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-navy-900/75 dark:text-white/75">
+            Ab dem 2. Kind sinkt der Pflegebeitrag um 0,25 Prozentpunkte je
+            Kind (max. 1,0). Der Kinderfreibetrag wirkt nur auf
+            Solidaritätszuschlag und Kirchensteuer, nicht auf die Lohnsteuer.
+          </span>
+        </label>
+        <label className="flex items-end gap-2.5 pb-1">
+          <input
+            type="checkbox"
+            checked={sachsen}
+            onChange={(e) => setSachsen(e.target.checked)}
+            className="h-5 w-5 shrink-0 accent-gold-500"
+          />
+          <span className="text-sm font-semibold">
+            Arbeitsort Sachsen (Pflegeversicherung Arbeitnehmeranteil 2,30 %
+            statt 1,80 %)
+          </span>
+        </label>
+      </div>
+
+      <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
+        {!result ? (
+          <p className="text-sm text-navy-900/70 dark:text-white/70">
+            Bitte geben Sie ein Wunschnetto über 0 € ein (höchstens 1.000.000 €).
+          </p>
+        ) : (
+          <>
+            <div className="overflow-hidden rounded-2xl bg-navy-900 px-5 pb-5 pt-6 text-white dark:bg-navy-950">
+              <span className="tick-line-light -mx-5 -mt-6 mb-4 block" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#A3B8D5]">
+                Dafür nötiges Bruttogehalt (monatlich)
+              </h2>
+              <p
+                key={`brutto-${result.brutto}-${result.netto}`}
+                className="num mt-2 text-3xl font-extrabold text-white sm:text-4xl"
+              >
+                Bruttogehalt: {fmtEUR(result.brutto)} €
+              </p>
+              <p key={`jahr-${result.brutto}-${result.nettoJahr}`} className="num mt-1 text-sm text-[#B3CFE5]">
+                = {fmtEUR(result.brutto * 12)} € brutto pro Jahr · ergibt {fmtEUR(result.netto)} €
+                netto pro Monat ({fmtEUR(result.nettoJahr)} € pro Jahr) · Abgaben{" "}
+                {fmtEUR(result.abgabenProzent, 1)} %
+              </p>
+            </div>
+            <table className="num mt-4 w-full text-sm">
+              <tbody>
+                {row("Nötiges Bruttogehalt", `${fmtEUR(result.brutto)} €`, true)}
+                {row("− Lohnsteuer", `− ${fmtEUR(result.steuerMonat)} €`)}
+                {row("− Solidaritätszuschlag", `− ${fmtEUR(result.soliMonat)} €`)}
+                {row("− Kirchensteuer", `− ${fmtEUR(result.kistMonat)} €`)}
+                {row("− Rentenversicherung (9,30 %)", `− ${fmtEUR(result.rv)} €`)}
+                {row("− Arbeitslosenversicherung (1,30 %)", `− ${fmtEUR(result.av)} €`)}
+                {row("− Krankenversicherung (8,75 %)", `− ${fmtEUR(result.kv)} €`)}
+                {row(
+                  `− Pflegeversicherung (${fmtEUR(result.pvSatzAN * 100)} % Arbeitnehmeranteil)`,
+                  `− ${fmtEUR(result.pv)} €`,
+                )}
+                {row("= Nettogehalt (Ihr Wunschnetto)", `${fmtEUR(result.netto)} €`, true)}
+              </tbody>
+            </table>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="min-h-11 rounded-full bg-navy-850 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-800"
+              >
+                Ergebnis drucken
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const text = `Wunschnetto-Rechner: Für ${fmtEUR(result.wunschnetto)} € netto (Steuerklasse ${klasse}) sind ${fmtEUR(result.brutto)} € brutto pro Monat nötig (${fmtEUR(result.brutto * 12)} € pro Jahr).`;
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    setKopiert("Ergebnis kopiert.");
+                  } catch {
+                    setKopiert("Kopieren nicht möglich — bitte Ergebnis manuell übernehmen.");
+                  }
+                }}
+                className="min-h-11 rounded-full border border-navy-850 px-5 py-2.5 text-sm font-bold text-navy-850 transition hover:bg-navy-850/5 dark:border-gold-400 dark:text-gold-400"
+              >
+                Ergebnis kopieren
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const url = window.location.href;
+                  try {
+                    if (navigator.share) {
+                      await navigator.share({ title: "Wunschnetto-Rechner", url });
+                    } else {
+                      await navigator.clipboard.writeText(url);
+                      setKopiert("Link kopiert.");
+                    }
+                  } catch {
+                    /* Teilen abgebrochen — keine Meldung nötig */
+                  }
+                }}
+                className="min-h-11 rounded-full border border-navy-850 px-5 py-2.5 text-sm font-bold text-navy-850 transition hover:bg-navy-850/5 dark:border-gold-400 dark:text-gold-400"
+              >
+                Link teilen
+              </button>
+              {kopiert && (
+                <span className="flex min-h-11 items-center text-sm font-semibold text-gold-600 dark:text-gold-400" aria-live="polite">
+                  {kopiert}
+                </span>
+              )}
+            </div>
+            <p
+              key={`hinweis-${klasse}-${kinderlos}-${kinder}-${sachsen}-${result.brutto}`}
+              className="mt-4 text-xs leading-relaxed text-navy-900/75 dark:text-white/75"
+            >
+              So rechnet der Wunschnetto-Rechner: Er kehrt die
+              Brutto-Netto-Berechnung nach dem amtlichen Programmablaufplan
+              (PAP) 2026 des BMF um und sucht das Bruttogehalt, bei
+              dem Ihr Wunschnetto auf den Cent genau erreicht wird (Steuerklasse {klasse}
+              {kinderlos && kinder === 0 ? ", kinderlos über 23" : ""}
+              {kinder > 0 ? `, ${kinder} Kind${kinder > 1 ? "er" : ""}` : ""}
+              {sachsen ? ", Sachsen" : ""}). Annahmen: gesetzlich versichert,
+              durchschnittlicher Zusatzbeitrag 2026 (2,9 % — Ihre Kasse kann
+              abweichen), keine ELStAM-Freibeträge, keine
+              Kirchensteuer-Kappung. Keine Lohnabrechnung, keine
+              Steuerberatung.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

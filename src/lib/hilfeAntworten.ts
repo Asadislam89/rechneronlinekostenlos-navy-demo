@@ -22,6 +22,7 @@ export interface HilfeChip {
 /** Schnellwahl-Knöpfe unter dem Chatverlauf. */
 export const HILFE_CHIPS: HilfeChip[] = [
   { label: "Brutto-Netto", frage: "Was macht der Brutto-Netto-Rechner?" },
+  { label: "Wunschnetto", frage: "Was macht der Wunschnetto-Rechner?" },
   { label: "Stundenlohn", frage: "Was macht der Stundenlohnrechner?" },
   { label: "Rente", frage: "Was macht der Rentenrechner?" },
   { label: "Prozent", frage: "Was macht der Prozentrechner?" },
@@ -34,6 +35,7 @@ export const HILFE_CHIPS: HilfeChip[] = [
 
 const TOOL_LINKS = [
   { label: "Brutto-Netto-Rechner 2026", href: "/rechner/brutto-netto-rechner-2026" },
+  { label: "Wunschnetto-Rechner", href: "/rechner/wunschnetto-rechner" },
   { label: "Stundenlohnrechner", href: "/rechner/stundenlohnrechner" },
   { label: "Rentenrechner", href: "/rechner/rentenrechner" },
   { label: "Prozentrechner", href: "/rechner/prozentrechner" },
@@ -61,13 +63,13 @@ export function hilfeAntwort(eingabe: string): HilfeAntwort {
 
   if (hat(q, ["hallo", "guten tag", "hi ", "servus", "moin"])) {
     return {
-      text: "Hallo! Ich bin der automatische Hilfe-Assistent dieser Website. Fragen Sie mich zu einem der 7 Rechner — oder wählen Sie unten einen Knopf.",
+      text: "Hallo! Ich bin der automatische Hilfe-Assistent dieser Website. Fragen Sie mich zu einem der 8 Rechner — oder wählen Sie unten einen Knopf.",
       links: TOOL_LINKS,
     };
   }
   if (hat(q, ["kostenlos", "kosten", "kostet", "gratis", "umsonst", "gebuehr", "preis", "bezahlen", "abo", "anmeldung", "registrier"])) {
     return {
-      text: "Ja, alle 7 Rechner sind kostenlos und ohne Anmeldung nutzbar. Es gibt kein Abo und keine versteckten Kosten.",
+      text: "Ja, alle 8 Rechner sind kostenlos und ohne Anmeldung nutzbar. Es gibt kein Abo und keine versteckten Kosten.",
       links: [{ label: "Alle Rechner ansehen", href: "/alle-rechner" }],
     };
   }
@@ -112,6 +114,12 @@ export function hilfeAntwort(eingabe: string): HilfeAntwort {
     return {
       text: `Der Mehrwertsteuer-Rechner rechnet Netto zu Brutto und zurück — mit 19 % Normalsatz und 7 % ermäßigtem Satz.${rechnung}`,
       links: [{ label: "Mehrwertsteuer-Rechner öffnen", href: "/rechner/mehrwertsteuer-rechner" }],
+    };
+  }
+  if (hat(q, ["wunschnetto", "wunschgehalt", "netto zu brutto", "brutto aus netto"])) {
+    return {
+      text: "Der Wunschnetto-Rechner rechnet umgekehrt: Sie geben das Netto ein, das Sie monatlich haben möchten, und er ermittelt das dafür nötige Bruttogehalt — mit Lohnsteuer nach dem amtlichen Programmablaufplan 2026 und allen Sozialabgaben. Beispiel: 2.871,09 € Wunschnetto in Steuerklasse I, kinderlos, entsprechen 4.500 € brutto.",
+      links: [{ label: "Wunschnetto-Rechner öffnen", href: "/rechner/wunschnetto-rechner" }],
     };
   }
   if (hat(q, ["brutto", "bruto", "netto", "neto", "gehalt", "lohnsteuer", "steuerklasse", "soli", "kirchensteuer", "vorsorgepauschale"])) {

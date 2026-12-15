@@ -11,9 +11,9 @@ import { bruttoNetto, fmtEUR } from "@/lib/calc";
 export const metadata: Metadata = {
   title: "Kostenlose Online-Rechner für Deutschland",
   description:
-    "Brutto-Netto-Rechner 2026, Stundenlohnrechner, Rentenrechner, Prozentrechner, Mehrwertsteuer-Rechner, Arbeitszeitrechner und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser.",
+    "Brutto-Netto-Rechner 2026, Wunschnetto-Rechner, Stundenlohnrechner, Rentenrechner, Prozentrechner, Mehrwertsteuer-Rechner, Arbeitszeitrechner und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser.",
   alternates: { canonical: SITE.url },
-  ...socialMeta("", "Kostenlose Online-Rechner für Deutschland", "Brutto-Netto-Rechner 2026, Stundenlohnrechner, Rentenrechner, Prozentrechner, Mehrwertsteuer-Rechner, Arbeitszeitrechner und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser."),
+  ...socialMeta("", "Kostenlose Online-Rechner für Deutschland", "Brutto-Netto-Rechner 2026, Wunschnetto-Rechner, Stundenlohnrechner, Rentenrechner, Prozentrechner, Mehrwertsteuer-Rechner, Arbeitszeitrechner und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser."),
 };
 
 /** Organization + WebSite JSON-LD für die Startseite. */
@@ -72,7 +72,7 @@ export default function Home() {
                 Rechnen Sie Ihr Geld — einfach und genau.
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B3CFE5]">
-                {CALCULATORS.length === 7 ? "Sieben" : CALCULATORS.length} kostenlose Rechner für Gehalt,
+                {CALCULATORS.length === 8 ? "Acht" : CALCULATORS.length} kostenlose Rechner für Gehalt,
                 Steuern, Rente und Alltag. Mit den amtlichen Werten für 2026.
               </p>
               <div className="mt-7 max-w-xl">

@@ -78,6 +78,17 @@ export const CALCULATORS: CalculatorMeta[] = [
     keywords: ["brutto netto rechner", "nettogehalt berechnen", "lohnsteuer 2026", "gehaltsrechner"],
   },
   {
+    slug: "wunschnetto-rechner",
+    title: "Wunschnetto-Rechner",
+    shortTitle: "Wunschnetto",
+    description:
+      "Vom Wunschnetto zum nötigen Bruttogehalt — die Umkehrung des Brutto-Netto-Rechners, mit Lohnsteuer und Sozialabgaben 2026.",
+    category: "Arbeit & Gehalt",
+    purpose: "Wunschnetto",
+    categories: ["Arbeit & Gehalt", "Steuern & MwSt"],
+    keywords: ["wunschnetto rechner", "netto brutto rechner", "wunschgehalt berechnen", "brutto aus netto berechnen"],
+  },
+  {
     slug: "prozentrechner",
     title: "Prozentrechner",
     shortTitle: "Prozent",
@@ -155,7 +166,7 @@ export const CATEGORIES: Category[] = [
   {
     name: "Arbeit & Gehalt",
     description: "Gehalt, Arbeitszeit und alles rund um den Job.",
-    count: 4,
+    count: 5,
   },
   {
     name: "Prozent & Rabatt",
@@ -165,7 +176,7 @@ export const CATEGORIES: Category[] = [
   {
     name: "Steuern & MwSt",
     description: "Lohnsteuer, Sozialabgaben und Mehrwertsteuer.",
-    count: 2,
+    count: 3,
   },
   {
     name: "Mathe & Alltag",
@@ -355,5 +366,28 @@ export const FAQ_RENTEN: FaqItem[] = [
   {
     q: "Was geht von der Bruttorente noch ab?",
     a: "Pflichtversicherte Rentner (KVdR) zahlen die Hälfte des Krankenversicherungsbeitrags — mit dem durchschnittlichen Zusatzbeitrag 2026 von 2,9 % sind das 8,75 % der Rente. Dazu kommt die Pflegeversicherung mit 3,6 % (kinderlos 4,2 %), die Rentner allein tragen. Steuern können zusätzlich anfallen und sind in der Schätzung nicht enthalten.",
+  },
+];
+
+export const FAQ_WUNSCHNETTO: FaqItem[] = [
+  {
+    q: "Was ist ein Wunschnetto?",
+    a: "Das Wunschnetto ist der Nettobetrag, den Sie monatlich auf Ihrem Konto haben möchten. Der Wunschnetto-Rechner ermittelt daraus das Bruttogehalt, das Sie dafür vereinbaren müssen — inklusive Lohnsteuer und Sozialabgaben.",
+  },
+  {
+    q: "Wie wird aus dem Netto das Brutto berechnet?",
+    a: "Eine einfache Formel gibt es nicht, weil Lohnsteuer und Sozialabgaben vom Brutto abhängen. Der Rechner kehrt deshalb die Brutto-Netto-Berechnung nach dem amtlichen Programmablaufplan 2026 um: Er sucht das Bruttogehalt, bei dem Ihr Wunschnetto auf den Cent genau erreicht wird.",
+  },
+  {
+    q: "Warum ist das nötige Brutto so viel höher als mein Wunschnetto?",
+    a: "Zwischen Brutto und Netto liegen Sozialabgaben (Renten-, Arbeitslosen-, Kranken- und Pflegeversicherung) und die Lohnsteuer. Bei 4.500 € brutto in Steuerklasse I, kinderlos, bleiben 2026 zum Beispiel 2.871,09 € netto — rund 64 % des Bruttos.",
+  },
+  {
+    q: "Eignet sich der Rechner für eine Gehaltsverhandlung?",
+    a: "Ja. Wenn Sie wissen, welches Netto Sie brauchen, zeigt Ihnen der Rechner das passende Brutto-Jahresgehalt, das Sie in der Verhandlung nennen können. Prüfen Sie das Ergebnis zusätzlich mit dem Brutto-Netto-Rechner.",
+  },
+  {
+    q: "Warum kann mein tatsächliches Netto abweichen?",
+    a: "Der Rechner nutzt den durchschnittlichen Zusatzbeitrag 2026 von 2,9 %; Ihre Krankenkasse kann einen anderen Satz verlangen. Auch ELStAM-Freibeträge, vermögenswirksame Leistungen oder ein Dienstwagen verändern das Netto und sind hier nicht eingerechnet.",
   },
 ];

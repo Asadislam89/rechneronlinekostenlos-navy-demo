@@ -35,6 +35,13 @@ export function CalcIcon({ slug, className = "h-8 w-8" }: { slug: string; classN
           <path d="M21.5 11.5c-1.4-1.9-3.5-2.8-5.7-2.8-3.6 0-6.3 3.2-6.3 7.3s2.7 7.3 6.3 7.3c2.2 0 4.3-.9 5.7-2.8M6.5 13.8h6.8M6.5 18.2h6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       );
+    case "wunschnetto-rechner":
+      return (
+        <svg {...common}>
+          <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="2" />
+          <path d="M10 13h10M17 9.5 20.5 13 17 16.5M22 20H12M15 16.5 11.5 20 15 23.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" transform="translate(0,-1)" />
+        </svg>
+      );
     case "prozentrechner":
       return (
         <svg {...common}>

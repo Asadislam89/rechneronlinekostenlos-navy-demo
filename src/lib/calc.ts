@@ -290,6 +290,81 @@ export function bruttoNetto(inp: BruttoNettoInput): BruttoNettoResult {
 }
 
 /* ------------------------------------------------------------------ */
+/* Wunschnetto-Rechner (Netto -> Brutto, Umkehrung von bruttoNetto)      */
+/* ------------------------------------------------------------------ */
+
+export interface WunschnettoInput {
+  netto: number; // gewünschtes Nettogehalt €/Monat
+  steuerklasse: Steuerklasse;
+  kirchensteuer: 0 | 8 | 9;
+  kinderlos: boolean;
+  kinder?: number;
+  sachsen?: boolean;
+}
+
+export interface WunschnettoResult extends BruttoNettoResult {
+  wunschnetto: number;
+  /** erreichtes Netto minus Wunschnetto (Betrag unter einem halben
+      Cent; auf den Cent gerundet gleich dem Wunschnetto) */
+  differenz: number;
+}
+
+/**
+ * Findet das Bruttogehalt (auf den Cent genau), mit dem das
+ * gewünschte Netto auf den Cent genau erreicht wird. Keine eigene Steuerlogik: Die
+ * verifizierte Funktion bruttoNetto() (amtlicher PAP 2026) wird per
+ * binärer Suche über Cent-Beträge umgekehrt. Netto steigt monoton mit
+ * dem Brutto, deshalb ist die Suche eindeutig.
+ */
+export function wunschnetto(inp: WunschnettoInput): WunschnettoResult {
+  const ziel = inp.netto;
+  const basis = {
+    steuerklasse: inp.steuerklasse,
+    kirchensteuer: inp.kirchensteuer,
+    kinderlos: inp.kinderlos,
+    kinder: inp.kinder,
+    sachsen: inp.sachsen,
+  };
+  const nettoBei = (bruttoCent: number) =>
+    bruttoNetto({ brutto: bruttoCent / 100, ...basis }).netto;
+
+  // Obergrenze verdoppeln, bis das Ziel erreicht ist (Sicherheitskappe
+  // 100 Mio. € Brutto, weit über jedem realen Gehalt).
+  let hiCent = Math.max(100, Math.ceil(ziel * 2 * 100));
+  while (nettoBei(hiCent) < ziel && hiCent < 10_000_000_000) {
+    hiCent *= 2;
+  }
+  // Binäre Suche: kleinstes Brutto in Cent mit Netto >= Ziel.
+  let loCent = 0;
+  while (loCent < hiCent) {
+    const mid = Math.floor((loCent + hiCent) / 2);
+    if (nettoBei(mid) >= ziel) hiCent = mid;
+    else loCent = mid + 1;
+  }
+  // Die Monatslohnsteuer wird auf Cent abgerundet (PAP UPANTEIL),
+  // deshalb ist das Netto nicht streng monoton: Knapp unter einer
+  // glatten Bruttozahl kann das Netto schon das Ziel erreichen
+  // (z. B. 4.499,90 € -> 2.871,09 € gerundet, exakt aber
+  // 4.500,00 € -> 2.871,09 €). Darum im Fenster um das Suchergebnis
+  // den Cent-Betrag wählen, dessen Netto dem Wunschnetto am
+  // nächsten kommt und auf den Cent gerundet gleich ist.
+  let bestCent = loCent;
+  let bestDiff = Number.POSITIVE_INFINITY;
+  const zielCent = Math.round(ziel * 100);
+  for (let c = Math.max(0, loCent - 1000); c <= loCent + 1000; c++) {
+    const n = nettoBei(c);
+    if (Math.round(n * 100) !== zielCent) continue;
+    const diff = Math.abs(n - ziel);
+    if (diff < bestDiff - 1e-12) {
+      bestDiff = diff;
+      bestCent = c;
+    }
+  }
+  const result = bruttoNetto({ brutto: bestCent / 100, ...basis });
+  return { ...result, wunschnetto: ziel, differenz: result.netto - ziel };
+}
+
+/* ------------------------------------------------------------------ */
 /* Prozentrechner                                                        */
 /* ------------------------------------------------------------------ */
 
