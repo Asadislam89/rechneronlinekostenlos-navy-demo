@@ -257,8 +257,9 @@ export default function WunschnettoTool() {
               {kinderlos && kinder === 0 ? ", kinderlos über 23" : ""}
               {kinder > 0 ? `, ${kinder} Kind${kinder > 1 ? "er" : ""}` : ""}
               {sachsen ? ", Sachsen" : ""}). Annahmen: gesetzlich versichert,
-              durchschnittlicher Zusatzbeitrag 2026 (2,9 % — Ihre Kasse kann
-              abweichen), keine ELStAM-Freibeträge, keine
+              {jahr === 2027
+                ? "durchschnittlicher Zusatzbeitrag 2027 (2,9 %, BMG — Ihre Kasse kann abweichen)"
+                : "durchschnittlicher Zusatzbeitrag 2026 (2,9 % — Ihre Kasse kann abweichen)"}, keine ELStAM-Freibeträge, keine
               Kirchensteuer-Kappung. Keine Lohnabrechnung, keine
               Steuerberatung.
             </p>

@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_BRUTTO_NETTO, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Brutto-Netto-Rechner",
+  title: { absolute: "Brutto-Netto-Rechner 2027 – Netto sofort berechnen" },
   description:
     "Kostenloser Brutto-Netto-Rechner 2026: Nettogehalt aus dem Bruttogehalt berechnen — mit Lohnsteuer nach § 32a EStG, Sozialabgaben, Solidaritätszuschlag und Kirchensteuer. Sofort, ohne Anmeldung.",
   keywords: ["brutto netto rechner 2026", "nettogehalt berechnen", "lohnsteuer 2026", "gehaltsrechner"],

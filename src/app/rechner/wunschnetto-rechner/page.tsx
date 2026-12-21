@@ -6,7 +6,7 @@ import { FAQ_WUNSCHNETTO, SITE, socialMeta } from "@/lib/data";
 import { fmtEUR, wunschnetto } from "@/lib/calc";
 
 export const metadata: Metadata = {
-  title: "Wunschnetto-Rechner",
+  title: { absolute: "Wunschnetto-Rechner 2027 – Brutto sofort berechnen" },
   description:
     "Kostenloser Wunschnetto-Rechner: Aus Ihrem gewünschten Nettogehalt das nötige Bruttogehalt berechnen — mit Lohnsteuer nach amtlichem Programmablaufplan 2026 und allen Sozialabgaben. Sofort, ohne Anmeldung.",
   keywords: ["wunschnetto rechner", "netto brutto rechner", "wunschgehalt berechnen", "brutto aus netto berechnen"],
