@@ -6,7 +6,9 @@ import {
   fmtEUR,
   fmtNum,
   gehaltAusStundenlohn,
+  ersterFehler,
   parseDE,
+  parseZahl,
   stundenlohn,
 } from "@/lib/calc";
 import { useSession } from "@/components/Providers";
@@ -73,6 +75,15 @@ export default function StundenlohnTool() {
   }, [mode, gehaltStr, zeitraum, stundenStr, urlaubStr, nettoStr, lohnStr]);
 
   const out = useMemo(() => {
+    const pruefungen = [
+      parseZahl(stundenStr, "Wochenstunden"),
+      parseZahl(urlaubStr, "Urlaubstage"),
+      ...(mode === "gehalt"
+        ? [parseZahl(gehaltStr, "Bruttogehalt"), ...(nettoStr.trim() ? [parseZahl(nettoStr, "Netto")] : [])]
+        : [parseZahl(lohnStr, "Stundenlohn")]),
+    ];
+    const eingabeFehler = ersterFehler(...pruefungen);
+    if (eingabeFehler) return { fehler: eingabeFehler, r: null, monatsbrutto: 0 };
     const wochenstundenRoh = Math.max(0, parseDE(stundenStr));
     const wochenstunden = Math.min(168, wochenstundenRoh);
     const urlaubstageRoh = Math.max(0, parseDE(urlaubStr));

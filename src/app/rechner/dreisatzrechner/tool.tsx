@@ -1,14 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
-import { dreisatz, fmtNum, parseDE } from "@/lib/calc";
-import { inputCls, ResultBox, ToolBox } from "@/components/GatedCalcShell";
+import { dreisatz, ersterFehler, fmtNum, parseZahl } from "@/lib/calc";
+import { FehlerBox, inputCls, ResultBox, ToolBox } from "@/components/GatedCalcShell";
 
 export default function Tool() {
   const [aStr, setAStr] = useState("5");
   const [bStr, setBStr] = useState("12,50");
   const [cStr, setCStr] = useState("8");
   const [umgekehrt, setUmgekehrt] = useState(false);
-  const a = parseDE(aStr), b = parseDE(bStr), c = parseDE(cStr);
+  const aP = parseZahl(aStr, "A"), bP = parseZahl(bStr, "B"), cP = parseZahl(cStr, "C");
+  const fehler = ersterFehler(aP, bP, cP);
+  const a = aP.wert ?? 0, b = bP.wert ?? 0, c = cP.wert ?? 0;
   const x = useMemo(() => dreisatz(a, b, c, umgekehrt), [a, b, c, umgekehrt]);
   return (
     <ToolBox>
@@ -27,8 +29,8 @@ export default function Tool() {
           <input type="text" inputMode="decimal" value={cStr} onChange={(e) => setCStr(e.target.value)} aria-label="C" className={inputCls} /></label>
       </div>
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {x === null ? (
-          <p className="text-sm text-navy-900/70 dark:text-white/70">Bitte gültige Werte eingeben: {umgekehrt ? "C" : "A"} darf nicht 0 sein.</p>
+        {fehler ? <FehlerBox fehler={fehler} /> : x === null ? (
+          <FehlerBox fehler={`Bitte gültige Werte eingeben: ${umgekehrt ? "C" : "A"} darf nicht 0 sein.`} />
         ) : (
           <>
             <ResultBox label="Ergebnis X" main={fmtNum(x)} sub={umgekehrt ? `X = ${fmtNum(a)} × ${fmtNum(b)} ÷ ${fmtNum(c)}` : `X = ${fmtNum(b)} × ${fmtNum(c)} ÷ ${fmtNum(a)}`} />

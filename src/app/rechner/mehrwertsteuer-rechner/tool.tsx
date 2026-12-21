@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fmtEUR, mwst, parseDE } from "@/lib/calc";
+import { ersterFehler, fmtEUR, mwst, parseZahl } from "@/lib/calc";
+import { FehlerBox } from "@/components/GatedCalcShell";
 import { useSession } from "@/components/Providers";
 
 export default function MwstTool() {
@@ -20,7 +21,9 @@ export default function MwstTool() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [betragStr, satz, typ]);
 
-  const betrag = parseDE(betragStr);
+  const betragP = parseZahl(betragStr, "Betrag");
+  const fehler = ersterFehler(betragP);
+  const betrag = betragP.wert ?? 0;
   const result = useMemo(
     () => (betrag > 0 ? mwst(betrag, satz, typ) : null),
     [betrag, satz, typ],
@@ -88,12 +91,8 @@ export default function MwstTool() {
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {!result ? (
-          <p className="text-sm text-navy-900/70 dark:text-white/70">
-            {betrag < 0
-              ? "Achtung: Negative Beträge sind hier nicht sinnvoll — bitte einen Betrag über 0 € eingeben."
-              : "Bitte geben Sie einen Betrag über 0 € ein."}
-          </p>
+        {fehler ? <FehlerBox fehler={fehler} /> : !result ? (
+          <FehlerBox fehler="Bitte geben Sie einen Betrag über 0 € ein." />
         ) : (
           <>
             {/*

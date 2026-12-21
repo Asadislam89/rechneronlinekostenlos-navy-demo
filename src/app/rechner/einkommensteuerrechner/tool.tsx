@@ -1,14 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
-import { einkommensteuer, fmtEUR, fmtNum, parseDE, type Rechenjahr } from "@/lib/calc";
-import { inputCls, ResultBox, Rows, ToolBox } from "@/components/GatedCalcShell";
+import { einkommensteuer, ersterFehler, fmtEUR, fmtNum, parseZahl, type Rechenjahr } from "@/lib/calc";
+import { FehlerBox, inputCls, ResultBox, Rows, ToolBox } from "@/components/GatedCalcShell";
 
 export default function Tool() {
   const [zveStr, setZveStr] = useState("60.000");
   const [splitting, setSplitting] = useState(false);
   const [kist, setKist] = useState<0 | 8 | 9>(0);
   const [jahr, setJahr] = useState<Rechenjahr>(2026);
-  const zve = parseDE(zveStr);
+  const zveP = parseZahl(zveStr, "Zu versteuerndes Einkommen");
+  const fehler = ersterFehler(zveP);
+  const zve = zveP.wert ?? 0;
   const r = useMemo(() => einkommensteuer(zve, splitting, kist), [zve, splitting, kist]);
   return (
     <ToolBox>
@@ -31,6 +33,7 @@ export default function Tool() {
           </select></label>
       </div>
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
+        {fehler ? <FehlerBox fehler={fehler} /> : (<>
         <ResultBox label="Einkommensteuer gesamt" main={`${fmtEUR(r.gesamt)} € / Jahr`} sub={`Durchschnittssatz ${fmtNum(r.durchschnittProzent)} % · Grenzsteuersatz ca. ${fmtNum(r.grenzProzent, 0)} %`} />
         <Rows rows={[
           ["Tarifliche Einkommensteuer (§ 32a EStG)", `${fmtEUR(r.steuer)} €`],
@@ -38,6 +41,7 @@ export default function Tool() {
           ["Kirchensteuer", `${fmtEUR(r.kist)} €`],
           ["Verbleibt nach Steuer", `${fmtEUR(r.nettoNachSteuer)} €`, true],
         ]} />
+        </>)}
         <p className="mt-4 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
           {jahr === 2027 ? "Vorschau: Für 2027 ist der amtliche Tarif noch nicht bekannt gegeben, gerechnet wird mit dem Tarif 2026. " : ""}
           Kinderfreibetrag-Günstigerprüfung und Kirchensteuer-Kappung sind nicht eingerechnet.

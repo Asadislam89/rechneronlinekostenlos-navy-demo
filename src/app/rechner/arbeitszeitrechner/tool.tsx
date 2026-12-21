@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { arbeitszeit, fmtNum, minToHM, mindestpause, parseDE } from "@/lib/calc";
+import { arbeitszeit, ersterFehler, fmtNum, minToHM, mindestpause, parseZahl } from "@/lib/calc";
+import { FehlerBox } from "@/components/GatedCalcShell";
 import { useSession } from "@/components/Providers";
 
 export default function ArbeitszeitTool() {
@@ -21,16 +22,17 @@ export default function ArbeitszeitTool() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start, ende, pauseStr, sollStr]);
 
-  const pause = parseDE(pauseStr);
-  const soll = parseDE(sollStr);
+  const pauseP = parseZahl(pauseStr, "Pause");
+  const sollP = parseZahl(sollStr, "Soll-Arbeitszeit");
+  const eingabeFehler = ersterFehler(pauseP, sollP);
+  const pause = pauseP.wert ?? 0;
+  const soll = sollP.wert ?? 0;
   const result = useMemo(
     () => arbeitszeit(start, ende, pause, soll),
     [start, ende, pause, soll],
   );
   const mindest = mindestpause(result.arbeit / 60);
   const warnungen: string[] = [];
-  if (pause < 0) warnungen.push("Eine negative Pause gibt es nicht — sie wurde als 0 Minuten gerechnet.");
-  if (soll < 0) warnungen.push("Eine negative Soll-Arbeitszeit gibt es nicht — sie wurde als 0 Stunden gerechnet.");
   if (soll > 24) warnungen.push("Die Soll-Arbeitszeit wurde auf höchstens 24 Stunden begrenzt.");
   if (start !== "" && start === ende)
     warnungen.push("Beginn und Ende sind gleich: Das ergibt 0 Stunden. Für eine Schicht über Mitternacht geben Sie das Ende am Folgetag ein (z. B. Beginn 22:00, Ende 06:00).");
@@ -92,8 +94,8 @@ export default function ArbeitszeitTool() {
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {result.fehler ? (
-          <p className="text-sm font-semibold text-red-600 dark:text-red-400">{result.fehler}</p>
+        {eingabeFehler ? <FehlerBox fehler={eingabeFehler} /> : result.fehler ? (
+          <FehlerBox fehler={result.fehler} />
         ) : (
           <>
             <h2 className="text-lg font-bold">Ihr Ergebnis</h2>

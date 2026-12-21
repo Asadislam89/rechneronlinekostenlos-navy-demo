@@ -1,14 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
-import { alg1, fmtEUR, fmtNum, parseDE, type Rechenjahr, type Steuerklasse } from "@/lib/calc";
-import { inputCls, ResultBox, Rows, ToolBox } from "@/components/GatedCalcShell";
+import { alg1, ersterFehler, fmtEUR, fmtNum, parseZahl, type Rechenjahr, type Steuerklasse } from "@/lib/calc";
+import { FehlerBox, inputCls, ResultBox, Rows, ToolBox } from "@/components/GatedCalcShell";
 
 export default function Tool() {
   const [bruttoStr, setBruttoStr] = useState("3.500");
   const [klasse, setKlasse] = useState<Steuerklasse>("1");
   const [mitKind, setMitKind] = useState(false);
   const [jahr, setJahr] = useState<Rechenjahr>(2026);
-  const brutto = parseDE(bruttoStr);
+  const bruttoP = parseZahl(bruttoStr, "Brutto");
+  const fehler = ersterFehler(bruttoP);
+  const brutto = bruttoP.wert ?? 0;
   const r = useMemo(() => alg1(brutto, klasse, mitKind, jahr), [brutto, klasse, mitKind, jahr]);
   return (
     <ToolBox>
@@ -30,13 +32,17 @@ export default function Tool() {
           </select></label>
       </div>
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
+        {fehler ? <FehlerBox fehler={fehler} /> : (<>
         <ResultBox label="Arbeitslosengeld I" main={`${fmtEUR(r.algMonat)} € / Monat`} sub={`${fmtEUR(r.algTag)} € pro Tag · Leistungssatz ${fmtNum(r.satz * 100, 0)} %`} />
         <Rows rows={[
-          ["Bemessungsentgelt (Monat)", `${fmtEUR(r.bemessung)} €${r.gedeckelt ? " (BBG-Deckel)" : ""}`],
-          ["Sozialversicherungspauschale 20 % (§ 153 SGB III)", `− ${fmtEUR(r.svPauschale)} €`],
-          ["Pauschalierte Lohnsteuer + Soli", `− ${fmtEUR(r.steuer)} €`],
-          ["Leistungsentgelt (pauschaliertes Netto)", `${fmtEUR(r.leistungsentgelt)} €`, true],
+          ["Bemessungsentgelt pro Tag (Jahr ÷ 365)", `${fmtEUR(r.bemessungTag)} €${r.gedeckelt ? " (BBG-Deckel)" : ""}`],
+          ["Sozialversicherungspauschale 20 % (§ 153 SGB III)", `− ${fmtEUR(r.svPauschaleTag)} €/Tag`],
+          ["Pauschalierte Lohnsteuer + Soli", `− ${fmtEUR(r.steuerTag)} €/Tag`],
+          ["Leistungsentgelt pro Tag", `${fmtEUR(r.leistungsentgeltTag)} €`, true],
+          ["Arbeitslosengeld pro Tag (Cent gerundet)", `${fmtEUR(r.algTag)} €`],
+          ["Voller Monat (30 Tagessätze, § 154 SGB III)", `${fmtEUR(r.algMonat)} €`, true],
         ]} />
+        </>)}
         <p className="mt-4 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
           Modellrechnung: Die Agentur für Arbeit nutzt die amtliche Lohnsteuertabelle, kleine
           Abweichungen sind möglich. {jahr === 2027 ? "2027 ist eine Vorschau (PAP 2026). " : ""}

@@ -8,7 +8,7 @@ import { fmtNum, urlaubTeilzeit } from "@/lib/calc";
 export const metadata: Metadata = {
   title: { absolute: "Urlaubsanspruch Teilzeit Rechner – Urlaubstage berechnen" },
   description:
-    "Urlaubsanspruch in Teilzeit berechnen: Urlaubstage anteilig nach Arbeitstagen pro Woche, mit gesetzlichem Mindesturlaub nach § 3 BUrlG und Teilurlaub nach § 5 BUrlG. Kostenlos, ohne Anmeldung.",
+    "Urlaubsanspruch Teilzeit berechnen: Urlaubstage anteilig nach Arbeitstagen pro Woche, mit Mindesturlaub § 3 und Teilurlaub § 5 BUrlG. Kostenlos.",
   keywords: ["urlaubsanspruch teilzeit", "urlaubstage teilzeit berechnen", "mindesturlaub teilzeit"],
   alternates: { canonical: `${SITE.url}/rechner/urlaubsanspruch-teilzeit` },
   ...socialMeta("/rechner/urlaubsanspruch-teilzeit", "Urlaubsanspruch Teilzeit — Urlaubstage berechnen", "Urlaubstage in Teilzeit anteilig berechnen, mit Mindesturlaub nach BUrlG."),

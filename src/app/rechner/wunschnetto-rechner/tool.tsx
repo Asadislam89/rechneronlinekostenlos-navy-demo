@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fmtEUR, parseDE, wunschnetto, type Steuerklasse } from "@/lib/calc";
+import { ersterFehler, fmtEUR, parseZahl, wunschnetto, type Steuerklasse } from "@/lib/calc";
+import { FehlerBox } from "@/components/GatedCalcShell";
 import { useSession } from "@/components/Providers";
 
 const KLASSEN: { value: Steuerklasse; label: string }[] = [
@@ -25,7 +26,9 @@ export default function WunschnettoTool() {
   const { bump } = useSession();
   const first = useRef(true);
 
-  const wunsch = parseDE(nettoStr);
+  const wunschP = parseZahl(nettoStr, "Wunschnetto");
+  const fehler = ersterFehler(wunschP);
+  const wunsch = wunschP.wert ?? 0;
   const result = useMemo(
     () =>
       wunsch > 0 && wunsch <= 1_000_000
@@ -159,10 +162,8 @@ export default function WunschnettoTool() {
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {!result ? (
-          <p className="text-sm text-navy-900/70 dark:text-white/70">
-            Bitte geben Sie ein Wunschnetto über 0 € ein (höchstens 1.000.000 €).
-          </p>
+        {fehler ? <FehlerBox fehler={fehler} /> : !result ? (
+          <FehlerBox fehler="Bitte geben Sie ein Wunschnetto über 0 € ein." />
         ) : (
           <>
             <div className="overflow-hidden rounded-2xl bg-navy-900 px-5 pb-5 pt-6 text-white dark:bg-navy-950">

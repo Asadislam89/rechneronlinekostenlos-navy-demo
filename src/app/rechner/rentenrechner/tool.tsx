@@ -5,7 +5,9 @@ import {
   RENTE_2026,
   fmtEUR,
   fmtNum,
+  ersterFehler,
   parseDE,
+  parseZahl,
   rentenSchaetzung,
 } from "@/lib/calc";
 import { useSession } from "@/components/Providers";
@@ -76,6 +78,14 @@ export default function RentenTool() {
   }, [geburtsjahrStr, beitragsjahreStr, bruttoStr, wunschalterStr, epStr, kinderlos, heuteJahr]);
 
   const out = useMemo(() => {
+    const eingabeFehler = ersterFehler(
+      parseZahl(geburtsjahrStr, "Geburtsjahr"),
+      parseZahl(beitragsjahreStr, "Beitragsjahre"),
+      parseZahl(bruttoStr, "Brutto"),
+      parseZahl(wunschalterStr, "Renteneintrittsalter"),
+      ...(epStr.trim() ? [parseZahl(epStr, "Entgeltpunkte")] : []),
+    );
+    if (eingabeFehler) return { fehler: eingabeFehler, r: null };
     const geburtsjahr = Math.round(parseDE(geburtsjahrStr));
     const beitragsjahre = Math.max(0, parseDE(beitragsjahreStr));
     const monatsbrutto = parseDE(bruttoStr);

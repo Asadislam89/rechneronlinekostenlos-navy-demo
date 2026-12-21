@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { bruttoNetto, fmtEUR, parseDE, type Steuerklasse } from "@/lib/calc";
+import { bruttoNetto, ersterFehler, fmtEUR, parseZahl, type Steuerklasse } from "@/lib/calc";
+import { FehlerBox } from "@/components/GatedCalcShell";
 import { useSession } from "@/components/Providers";
 
 const KLASSEN: { value: Steuerklasse; label: string }[] = [
@@ -25,7 +26,9 @@ export default function BruttoNettoTool() {
   const { bump } = useSession();
   const first = useRef(true);
 
-  const brutto = parseDE(bruttoStr);
+  const bruttoP = parseZahl(bruttoStr, "Bruttogehalt");
+  const fehler = ersterFehler(bruttoP);
+  const brutto = bruttoP.wert ?? 0;
   const result = useMemo(
     () =>
       brutto > 0
@@ -157,10 +160,8 @@ export default function BruttoNettoTool() {
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {!result ? (
-          <p className="text-sm text-navy-900/70 dark:text-white/70">
-            Bitte geben Sie ein Bruttogehalt über 0 € ein.
-          </p>
+        {fehler ? <FehlerBox fehler={fehler} /> : !result ? (
+          <FehlerBox fehler="Bitte geben Sie ein Bruttogehalt über 0 € ein." />
         ) : (
           <>
             <div className="overflow-hidden rounded-2xl bg-navy-900 px-5 pb-5 pt-6 text-white dark:bg-navy-950">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { fmtNum, parseDE, urlaubTeilzeit } from "@/lib/calc";
+import { FehlerBox } from "@/components/GatedCalcShell";
+import { ersterFehler, fmtNum, parseZahl, urlaubTeilzeit } from "@/lib/calc";
 
 const inputCls =
   "mt-1.5 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-2.5 text-lg font-semibold outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 dark:border-white/20 dark:bg-navy-900";
@@ -12,9 +13,13 @@ export default function UrlaubTool() {
   const [anspruchStr, setAnspruchStr] = useState("30");
   const [monate, setMonate] = useState(12);
 
-  const vollTage = parseDE(vollTageStr);
-  const teilTage = parseDE(teilTageStr);
-  const anspruch = parseDE(anspruchStr);
+  const vollTageP = parseZahl(vollTageStr, "Arbeitstage Vollzeit");
+  const teilTageP = parseZahl(teilTageStr, "Arbeitstage Teilzeit");
+  const anspruchP = parseZahl(anspruchStr, "Urlaubstage Vollzeit");
+  const fehler = ersterFehler(anspruchP, vollTageP, teilTageP);
+  const vollTage = vollTageP.wert ?? 0;
+  const teilTage = teilTageP.wert ?? 0;
+  const anspruch = anspruchP.wert ?? 0;
   const valid = vollTage >= 1 && vollTage <= 7 && teilTage >= 1 && teilTage <= vollTage && anspruch > 0;
   const result = useMemo(
     () => (valid ? urlaubTeilzeit({ vollTage, teilTage, vollAnspruch: anspruch, monate }) : null),
@@ -49,10 +54,8 @@ export default function UrlaubTool() {
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {!result ? (
-          <p className="text-sm text-navy-900/70 dark:text-white/70">
-            Bitte gültige Werte eingeben: Teilzeittage höchstens so viele wie Vollzeittage (1–7).
-          </p>
+        {fehler ? <FehlerBox fehler={fehler} /> : !result ? (
+          <FehlerBox fehler="Bitte gültige Werte eingeben: Teilzeittage höchstens so viele wie Vollzeittage (1–7)." />
         ) : (
           <>
             <div className="overflow-hidden rounded-2xl bg-navy-900 px-5 pb-5 pt-6 text-white dark:bg-navy-950">

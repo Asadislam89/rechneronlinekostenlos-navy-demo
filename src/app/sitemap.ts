@@ -17,6 +17,7 @@ const CALC_DATES: Record<string, string> = {
   "brutto-netto-rechner": "2026-12-21",
   "wunschnetto-rechner": "2026-12-21",
   teilzeitrechner: "2026-12-21",
+  einkommensteuerrechner: "2026-12-21",
   "urlaubsanspruch-teilzeit": "2026-12-21",
   prozentrechner: "2026-12-13",
   "mehrwertsteuer-rechner": "2026-12-13",

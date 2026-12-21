@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fmtEUR, grundwert, parseDE, prozentsatz, prozentwert, rabattPreis } from "@/lib/calc";
+import { ersterFehler, fmtEUR, grundwert, parseDE, parseZahl, prozentsatz, prozentwert, rabattPreis } from "@/lib/calc";
 import { useSession } from "@/components/Providers";
 
 type Mode = "wert" | "satz" | "grund" | "rabatt";
@@ -58,6 +58,13 @@ export default function ProzentTool() {
   }, [mode, p, g, w, preis, rabatt, art]);
 
   const out = useMemo(() => {
+    const pruefungen =
+      mode === "wert" ? [parseZahl(p, "Prozentsatz"), parseZahl(g, "Grundwert")]
+      : mode === "satz" ? [parseZahl(w, "Prozentwert"), parseZahl(g, "Grundwert")]
+      : mode === "grund" ? [parseZahl(w, "Prozentwert"), parseZahl(p, "Prozentsatz")]
+      : [parseZahl(preis, "Preis"), parseZahl(rabatt, "Rabatt/Aufschlag")];
+    const fehler = ersterFehler(...pruefungen);
+    if (fehler) return { text: fehler, warn: undefined, steps: "Bitte Eingabe korrigieren, dann wird sofort neu gerechnet." };
     if (mode === "wert") {
       const pv = parseDE(p);
       const gv = parseDE(g);

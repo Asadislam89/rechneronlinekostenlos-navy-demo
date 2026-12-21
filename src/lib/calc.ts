@@ -63,6 +63,33 @@ export function parseDE(value: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+/**
+ * Strenge Eingabe-Prüfung für alle Rechner (Claude-Verdict 21.12.2026):
+ * "abc" oder negative Werte geben eine deutsche Fehlermeldung statt
+ * still 0 als Ergebnis zu zeigen. Erlaubt: deutsches Format
+ * (3.500,50 / 3500,50 / 1.234) und Dezimalpunkt (3500.50).
+ */
+export interface ZahlPruefung { wert: number | null; fehler: string | null; }
+export function parseZahl(value: string, feld: string): ZahlPruefung {
+  const s = value.trim().replace(/\s/g, "").replace(/€/g, "");
+  if (!s) return { wert: null, fehler: `Bitte ${feld} eingeben.` };
+  const gueltig =
+    /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s) || /^-?\d+\.\d{1,2}$/.test(s);
+  if (!gueltig)
+    return { wert: null, fehler: `Bitte für ${feld} eine gültige Zahl eingeben, zum Beispiel 3.500,50.` };
+  const n = parseDE(s);
+  if (!Number.isFinite(n))
+    return { wert: null, fehler: `Bitte für ${feld} eine gültige Zahl eingeben, zum Beispiel 3.500,50.` };
+  if (n < 0)
+    return { wert: null, fehler: `${feld} darf nicht negativ sein. Bitte einen Wert ab 0 eingeben.` };
+  return { wert: n, fehler: null };
+}
+/** Erster Fehler aus mehreren Prüfungen oder null. */
+export function ersterFehler(...pruefungen: ZahlPruefung[]): string | null {
+  for (const p of pruefungen) if (p.fehler) return p.fehler;
+  return null;
+}
+
 /** Deutsche Zahl formatieren: 2364.42 -> "2.364,42" */
 export function fmtEUR(n: number, digits = 2): string {
   return n.toLocaleString("de-DE", {
@@ -959,6 +986,8 @@ export function einkommensteuer(zve: number, splitting: boolean, kistSatz: 0 | 8
 export interface Alg1Result {
   bemessung: number; gedeckelt: boolean; svPauschale: number; steuer: number;
   leistungsentgelt: number; satz: number; algMonat: number; algTag: number;
+  bemessungTag: number; svPauschaleTag: number; steuerTag: number;
+  leistungsentgeltTag: number;
 }
 export function alg1(bruttoMonat: number, klasse: Steuerklasse, mitKind: boolean, jahr: Rechenjahr): Alg1Result {
   const bbg = jahr === 2027 ? TAX_2027.bbgRV : TAX_2026.bbgRV;
@@ -968,8 +997,20 @@ export function alg1(bruttoMonat: number, klasse: Steuerklasse, mitKind: boolean
   const svPauschale = bemessung * 0.2;
   const leistungsentgelt = Math.max(0, bemessung - svPauschale - steuer);
   const satz = mitKind ? 0.67 : 0.6;
-  const algMonat = leistungsentgelt * satz;
-  return { bemessung, gedeckelt: bruttoMonat > bbg, svPauschale, steuer, leistungsentgelt, satz, algMonat, algTag: algMonat / 30 };
+  // Tagesmethode §§ 151, 153, 154 SGB III: Jahreswerte ÷ 365 =
+  // Tagessatz, auf Cent gerundet; voller Monat = 30 Tagessätze.
+  // Kontrollfall 3.000 € SK I 2026: Leistungsentgelt 2.102,00 €/Monat
+  // × 12 ÷ 365 = 69,11 €/Tag, davon 60 % = 41,46 €/Tag,
+  // × 30 = 1.243,80 €/Monat.
+  const proTag = (monat: number) => (monat * 12) / 365;
+  const leistungsentgeltTag = proTag(leistungsentgelt);
+  const algTag = Math.round(leistungsentgeltTag * satz * 100) / 100;
+  return {
+    bemessung, gedeckelt: bruttoMonat > bbg, svPauschale, steuer,
+    leistungsentgelt, satz, algMonat: algTag * 30, algTag,
+    bemessungTag: proTag(bemessung), svPauschaleTag: proTag(svPauschale),
+    steuerTag: proTag(steuer), leistungsentgeltTag,
+  };
 }
 
 /**
@@ -1021,6 +1062,30 @@ export function tageZwischen(startISO: string, endISO: string): TageResult | nul
   }
   const abs = Math.abs(differenz);
   return { differenz, inklusiv: abs + 1, wochen: Math.floor(abs / 7), restTage: abs % 7, werktage };
+}
+
+/** Datum plus/minus Tage (UTC). richtung: +1 vorwärts, -1 rückwärts. */
+export function datumPlusMinus(startISO: string, tage: number, richtung: 1 | -1): string | null {
+  const s = Date.parse(`${startISO}T00:00:00Z`);
+  if (!Number.isFinite(s) || !Number.isFinite(tage) || tage < 0) return null;
+  const ziel = new Date(s + richtung * Math.round(tage) * 86400000);
+  return ziel.toISOString().slice(0, 10);
+}
+
+/** Alter am Stichtag in Jahren, Monaten, Tagen. */
+export interface AlterResult { jahre: number; monate: number; tage: number; gesamtTage: number; }
+export function alterAm(geburtISO: string, stichtagISO: string): AlterResult | null {
+  const g = new Date(`${geburtISO}T00:00:00Z`), st = new Date(`${stichtagISO}T00:00:00Z`);
+  if (!Number.isFinite(g.getTime()) || !Number.isFinite(st.getTime()) || st < g) return null;
+  let jahre = st.getUTCFullYear() - g.getUTCFullYear();
+  let monate = st.getUTCMonth() - g.getUTCMonth();
+  let tage = st.getUTCDate() - g.getUTCDate();
+  if (tage < 0) {
+    monate--;
+    tage += new Date(Date.UTC(st.getUTCFullYear(), st.getUTCMonth(), 0)).getUTCDate();
+  }
+  if (monate < 0) { jahre--; monate += 12; }
+  return { jahre, monate, tage, gesamtTage: Math.round((st.getTime() - g.getTime()) / 86400000) };
 }
 
 /** Industrieminuten: 100 Industrieminuten = 60 echte Minuten. */

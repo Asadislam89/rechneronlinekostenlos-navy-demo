@@ -8,7 +8,7 @@ import { fmtEUR, teilzeit } from "@/lib/calc";
 export const metadata: Metadata = {
   title: { absolute: "Teilzeitrechner 2027 – Gehalt & Netto in Teilzeit" },
   description:
-    "Teilzeitrechner: Aus Vollzeit-Brutto und Stunden das Teilzeitgehalt berechnen — Brutto und Netto im Vergleich, mit Minijob-Grenze und Midijob-Beiträgen 2026/2027. Kostenlos, ohne Anmeldung.",
+    "Teilzeitrechner: Teilzeitgehalt aus Vollzeit-Brutto und Stunden berechnen — Brutto und Netto im Vergleich, mit Minijob- und Midijob-Check 2026/2027.",
   keywords: ["teilzeitrechner", "teilzeit gehalt berechnen", "teilzeit netto", "midijob rechner"],
   alternates: { canonical: `${SITE.url}/rechner/teilzeitrechner` },
   ...socialMeta("/rechner/teilzeitrechner", "Teilzeitrechner — Gehalt & Netto in Teilzeit", "Teilzeit-Brutto und Netto aus Vollzeitgehalt und Stunden berechnen, mit Minijob- und Midijob-Check."),

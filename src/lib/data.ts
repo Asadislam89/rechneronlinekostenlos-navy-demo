@@ -112,6 +112,17 @@ export const CALCULATORS: CalculatorMeta[] = [
     keywords: ["urlaubsanspruch teilzeit", "urlaubstage teilzeit berechnen", "mindesturlaub teilzeit"],
   },
   {
+    slug: "einkommensteuerrechner",
+    title: "Einkommensteuerrechner",
+    shortTitle: "Einkommensteuer",
+    description:
+      "Einkommensteuer aus dem zu versteuernden Einkommen — Tarif § 32a EStG, Splitting, Soli und Kirchensteuer.",
+    category: "Steuern & MwSt",
+    purpose: "Einkommensteuer",
+    categories: ["Steuern & MwSt", "Arbeit & Gehalt"],
+    keywords: ["einkommensteuerrechner", "einkommensteuer berechnen", "splittingtarif", "grenzsteuersatz"],
+  },
+  {
     slug: "prozentrechner",
     title: "Prozentrechner",
     shortTitle: "Prozent",

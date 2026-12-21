@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { absolute: "Einkommensteuerrechner 2027 – Steuer berechnen" },
   description: "Einkommensteuer 2026 berechnen: Tarif nach § 32a EStG, Grund- und Splittingtarif, Solidaritätszuschlag und Kirchensteuer. Kostenlos, ohne Anmeldung.",
   alternates: { canonical: `${SITE.url}/rechner/einkommensteuerrechner` },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
   ...socialMeta("/rechner/einkommensteuerrechner", "Einkommensteuerrechner — Steuer berechnen", "Einkommensteuer nach § 32a EStG mit Splitting, Soli und Kirchensteuer."),
 };
 const B = einkommensteuer(60000, false, 0);

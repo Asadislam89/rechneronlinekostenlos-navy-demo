@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { fmtEUR, fmtNum, parseDE, teilzeit, type Steuerklasse, type TeilzeitBetragResult } from "@/lib/calc";
+import { FehlerBox } from "@/components/GatedCalcShell";
+import { ersterFehler, fmtEUR, fmtNum, parseZahl, teilzeit, type Steuerklasse, type TeilzeitBetragResult } from "@/lib/calc";
 
 const KLASSEN: { value: Steuerklasse; label: string }[] = [
   { value: "1", label: "1 – ledig" },
@@ -30,9 +31,13 @@ export default function TeilzeitTool() {
   const [kinderlos, setKinderlos] = useState(true);
   const [jahr, setJahr] = useState<2026 | 2027>(2026);
 
-  const vollBrutto = parseDE(vollBruttoStr);
-  const vollStd = parseDE(vollStdStr);
-  const teilStd = parseDE(teilStdStr);
+  const vollBruttoP = parseZahl(vollBruttoStr, "Vollzeit-Brutto");
+  const vollStdP = parseZahl(vollStdStr, "Vollzeitstunden");
+  const teilStdP = parseZahl(teilStdStr, "Teilzeitstunden");
+  const fehler = ersterFehler(vollBruttoP, vollStdP, teilStdP);
+  const vollBrutto = vollBruttoP.wert ?? 0;
+  const vollStd = vollStdP.wert ?? 0;
+  const teilStd = teilStdP.wert ?? 0;
   const valid = vollBrutto > 0 && vollStd > 0 && teilStd > 0 && teilStd <= vollStd;
   const result = useMemo(
     () =>
@@ -127,10 +132,8 @@ export default function TeilzeitTool() {
       </div>
 
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
-        {!result ? (
-          <p className="text-sm text-navy-900/70 dark:text-white/70">
-            Bitte gültige Werte eingeben: Brutto über 0 € und Teilzeitstunden höchstens so viele wie Vollzeitstunden.
-          </p>
+        {fehler ? <FehlerBox fehler={fehler} /> : !result ? (
+          <FehlerBox fehler="Bitte gültige Werte eingeben: Brutto über 0 € und Teilzeitstunden höchstens so viele wie Vollzeitstunden." />
         ) : (
           <>
             <p className="num text-sm font-semibold">

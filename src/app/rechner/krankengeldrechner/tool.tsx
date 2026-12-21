@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import { fmtEUR, krankengeld, parseDE, type Rechenjahr } from "@/lib/calc";
-import { inputCls, ResultBox, Rows, ToolBox } from "@/components/GatedCalcShell";
+import { ersterFehler, fmtEUR, krankengeld, parseZahl, type Rechenjahr } from "@/lib/calc";
+import { FehlerBox, inputCls, ResultBox, Rows, ToolBox } from "@/components/GatedCalcShell";
 
 export default function Tool() {
   const [bruttoStr, setBruttoStr] = useState("3.500");
@@ -9,7 +9,9 @@ export default function Tool() {
   const [kinderlos, setKinderlos] = useState(true);
   const [kinder, setKinder] = useState(0);
   const [jahr, setJahr] = useState<Rechenjahr>(2026);
-  const brutto = parseDE(bruttoStr), netto = parseDE(nettoStr);
+  const bruttoP = parseZahl(bruttoStr, "Brutto"), nettoP = parseZahl(nettoStr, "Netto");
+  const fehler = ersterFehler(bruttoP, nettoP);
+  const brutto = bruttoP.wert ?? 0, netto = nettoP.wert ?? 0;
   const r = useMemo(() => krankengeld(brutto, netto, kinderlos, kinder, jahr), [brutto, netto, kinderlos, kinder, jahr]);
   return (
     <ToolBox>
@@ -33,6 +35,7 @@ export default function Tool() {
           </select></label>
       </div>
       <div className="mt-6 border-t border-navy-900/10 pt-5 dark:border-white/10" aria-live="polite">
+        {fehler ? <FehlerBox fehler={fehler} /> : (<>
         <ResultBox label="Krankengeld Auszahlung" main={`${fmtEUR(r.auszahlungMonat)} € / Monat`} sub={`${fmtEUR(r.auszahlungTag)} € pro Kalendertag (30-Tage-Monat)`} />
         <Rows rows={[
           ["Regelentgelt pro Tag (BBG-gedeckelt)", `${fmtEUR(r.regelentgeltTag)} €`],
@@ -42,6 +45,7 @@ export default function Tool() {
           ["Pflegeversicherung", `− ${fmtEUR(r.pvTag)} €/Tag`],
           ["Brutto-Krankengeld pro Monat", `${fmtEUR(r.bruttoMonat)} €`, true],
         ]} />
+        </>)}
         <p className="mt-4 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
           Kein Krankenversicherungsbeitrag auf Krankengeld (§ 224 SGB V). Einmalzahlungen und
           Stundenlohn-Fälle sind nicht eingerechnet. {jahr === 2027 ? "2027: PV-Zuschlag 0,9 % gebilligt, Verkündung ausstehend — Vorschau. " : ""}
