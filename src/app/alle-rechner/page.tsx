@@ -4,7 +4,7 @@ import { AllCalculatorsGrid } from "@/components/CalcShell";
 import { CALCULATORS, CATEGORIES, SITE, calcUrl, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Alle Rechner im Überblick",
+  title: "Alle Rechner",
   description:
     "Alle kostenlosen Online-Rechner von RechnerOnlineKostenlos auf einen Blick — ohne Anmeldung, direkt im Browser.",
   alternates: { canonical: `${SITE.url}/alle-rechner` },

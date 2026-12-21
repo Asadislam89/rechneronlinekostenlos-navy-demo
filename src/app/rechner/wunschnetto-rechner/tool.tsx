@@ -20,6 +20,7 @@ export default function WunschnettoTool() {
   const [kinderlos, setKinderlos] = useState(true);
   const [kinder, setKinder] = useState(0);
   const [sachsen, setSachsen] = useState(false);
+  const [jahr, setJahr] = useState<2026 | 2027>(2026);
   const [kopiert, setKopiert] = useState("");
   const { bump } = useSession();
   const first = useRef(true);
@@ -28,9 +29,9 @@ export default function WunschnettoTool() {
   const result = useMemo(
     () =>
       wunsch > 0 && wunsch <= 1_000_000
-        ? wunschnetto({ netto: wunsch, steuerklasse: klasse, kirchensteuer: kist, kinderlos, kinder, sachsen })
+        ? wunschnetto({ netto: wunsch, steuerklasse: klasse, kirchensteuer: kist, kinderlos, kinder, sachsen, jahr })
         : null,
-    [wunsch, klasse, kist, kinderlos, kinder, sachsen],
+    [wunsch, klasse, kist, kinderlos, kinder, sachsen, jahr],
   );
 
   useEffect(() => {
@@ -52,6 +53,24 @@ export default function WunschnettoTool() {
   return (
     <div className="rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-navy-850">
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <span className="text-sm font-semibold">Rechenjahr</span>
+          <div className="mt-1.5 flex gap-2" role="group" aria-label="Rechenjahr">
+            {([2026, 2027] as const).map((j) => (
+              <button key={j} type="button" onClick={() => setJahr(j)} aria-pressed={jahr === j}
+                className={jahr === j ? "rounded-xl bg-[#1A3D63] px-5 py-2.5 font-bold text-white" : "rounded-xl border border-navy-900/20 px-5 py-2.5 font-semibold dark:border-white/20"}>
+                {j}{j === 2027 ? " (Vorschau)" : ""}
+              </button>
+            ))}
+          </div>
+          {jahr === 2027 && (
+            <p className="mt-2 text-xs text-navy-900/75 dark:text-white/75">
+              Vorschau 2027: Sozialabgaben mit den Werten 2027 (BBG 8.850 € / 6.375 €,
+              Pflege kinderlos 4,5 % — Bundesrat gebilligt, Verkündung ausstehend).
+              Lohnsteuer nach Übergangsregelung noch nach PAP 2026.
+            </p>
+          )}
+        </div>
         <label className="block">
           <span className="text-sm font-semibold">Wunschnetto (monatlich) in €</span>
           <input
@@ -102,7 +121,7 @@ export default function WunschnettoTool() {
             className="h-5 w-5 shrink-0 accent-gold-500"
           />
           <span className="text-sm font-semibold">
-            Kinderlos und über 23 Jahre alt (Pflegeversicherungs-Zuschlag +0,6 %)
+            Kinderlos und über 23 Jahre alt (Pflegeversicherungs-Zuschlag +{jahr === 2027 ? "0,9" : "0,6"} %)
           </span>
         </label>
         <label className="block">

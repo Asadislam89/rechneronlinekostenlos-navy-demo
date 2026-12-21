@@ -121,6 +121,26 @@ export function est2026(zve: number): number {
 }
 
 export type Steuerklasse = "1" | "2" | "3" | "4" | "5" | "6";
+export type Rechenjahr = 2026 | 2027;
+
+/**
+ * Sozialversicherungswerte 2027 (Demo RLK-02, geprüft 21.12.2026):
+ * BBG RV/AV 8.850 €, KV/PV 6.375 € (BGBl. 2026 I Nr. 387, verkündet);
+ * Pflege 3,6 %, Kinderlosenzuschlag 0,9 % (gesamt 4,5 %), Sachsen
+ * AN-Anteil 2,3 % (kinderlos 3,2 %), Kinderabschlag 0,25 % je Kind
+ * ab dem 2. — Bundesrat 18.12.2026 gebilligt, Verkündung noch
+ * ausstehend (AOK/TK Beitragstabellen 2027). Zusatzbeitrag 2,9 %
+ * (BMG 30.10.2026). Mindestlohn 14,60 €, Minijob-Grenze 633 €
+ * (MiLoV5 / Minijob-Zentrale). Lohnsteuer: PAP 2027 amtlich noch
+ * nicht bekannt — Übergangsregelung BMF 04.12.2026, daher PAP 2026
+ * (Vorschau), keine Entwurfswerte.
+ */
+export const TAX_2027 = {
+  ...TAX_2026,
+  bbgRV: 8850,
+  bbgKV: 6375,
+  pvKinderlos: 0.009,
+} as const;
 
 export interface BruttoNettoInput {
   brutto: number; // €/Monat
@@ -129,6 +149,7 @@ export interface BruttoNettoInput {
   kinderlos: boolean; // kinderlos und über 23 (PV-Zuschlag; nur ohne Kinder)
   kinder?: number; // Kinderzahl (PV-Abschlag ab 2. Kind, Kinderfreibetrag)
   sachsen?: boolean; // Arbeitsort Sachsen (höherer PV-Arbeitnehmeranteil)
+  jahr?: Rechenjahr; // 2026 (Standard) oder 2027 (Vorschau Lohnsteuer PAP 2026)
 }
 
 export interface BruttoNettoResult {
@@ -187,40 +208,41 @@ export function bruttoNetto(inp: BruttoNettoInput): BruttoNettoResult {
   const b = inp.brutto;
   const kinder = Math.max(0, Math.floor(inp.kinder ?? 0));
   const klasse = inp.steuerklasse;
+  const T = inp.jahr === 2027 ? TAX_2027 : TAX_2026;
 
   // --- Pflegeversicherungssatz (Arbeitnehmeranteil) ---
-  let pvSatzAN = inp.sachsen ? TAX_2026.pvSachsenAN : TAX_2026.pvAN;
+  let pvSatzAN = inp.sachsen ? T.pvSachsenAN : T.pvAN;
   if (kinder === 0 && inp.kinderlos) {
-    pvSatzAN += TAX_2026.pvKinderlos;
+    pvSatzAN += T.pvKinderlos;
   } else if (kinder >= 2) {
     // Abschlag 0,25 Prozentpunkte je Kind ab dem 2., höchstens 4-mal
-    pvSatzAN -= Math.min(kinder - 1, 4) * TAX_2026.pvAbschlagProKind;
+    pvSatzAN -= Math.min(kinder - 1, 4) * T.pvAbschlagProKind;
   }
 
   // --- Tatsächliche Sozialabgaben (Monat) ---
-  const bbgRV = Math.min(b, TAX_2026.bbgRV);
-  const bbgKV = Math.min(b, TAX_2026.bbgKV);
-  const rv = bbgRV * TAX_2026.rvAN;
-  const av = bbgRV * TAX_2026.avAN;
-  const kv = bbgKV * TAX_2026.kvAN;
+  const bbgRV = Math.min(b, T.bbgRV);
+  const bbgKV = Math.min(b, T.bbgKV);
+  const rv = bbgRV * T.rvAN;
+  const av = bbgRV * T.avAN;
+  const kv = bbgKV * T.kvAN;
   const pv = bbgKV * pvSatzAN;
   const sv = rv + av + kv + pv;
 
   // --- Amtliche Vorsorgepauschale 2026 (PAP UPEVP/MVSPKVPV/MVSPHB) ---
   const jahreslohn = b * 12;
-  const vorsorgeRV = Math.min(jahreslohn, TAX_2026.bbgRV * 12) * TAX_2026.rvAN;
+  const vorsorgeRV = Math.min(jahreslohn, T.bbgRV * 12) * T.rvAN;
   // KV in der Vorsorgepauschale mit ermäßigtem Satz (7,0 % + halber
   // Zusatzbeitrag = 8,45 %), NICHT mit dem vollen Abzugssatz 8,75 %.
   const vorsorgeKVPV =
-    Math.min(jahreslohn, TAX_2026.bbgKV * 12) * (TAX_2026.kvVorsorgeAN + pvSatzAN);
+    Math.min(jahreslohn, T.bbgKV * 12) * (T.kvVorsorgeAN + pvSatzAN);
   let vorsorgepauschaleJahr: number;
   let vorsorgeAVWirksam = false;
   if (klasse === "6") {
     // Klasse VI: kein AV-Teilbetrag in der Günstigerprüfung
     vorsorgepauschaleJahr = Math.ceil(vorsorgeRV + vorsorgeKVPV);
   } else {
-    const vorsorgeAV = Math.min(jahreslohn, TAX_2026.bbgRV * 12) * TAX_2026.avAN;
-    const mitAV = Math.min(vorsorgeKVPV + vorsorgeAV, TAX_2026.vorsorgeHoechstbetrag);
+    const vorsorgeAV = Math.min(jahreslohn, T.bbgRV * 12) * T.avAN;
+    const mitAV = Math.min(vorsorgeKVPV + vorsorgeAV, T.vorsorgeHoechstbetrag);
     vorsorgeAVWirksam = mitAV > vorsorgeKVPV;
     vorsorgepauschaleJahr = Math.ceil(
       vorsorgeRV + Math.max(vorsorgeKVPV, mitAV),
@@ -232,9 +254,9 @@ export function bruttoNetto(inp: BruttoNettoInput): BruttoNettoResult {
   const tabellenFreibetraege =
     klasse === "6"
       ? 0
-      : Math.min(TAX_2026.werbungskostenpauschale, jahreslohn) +
-        TAX_2026.sonderausgabenpauschale +
-        (klasse === "2" ? TAX_2026.entlastungKlasse2 : 0);
+      : Math.min(T.werbungskostenpauschale, jahreslohn) +
+        T.sonderausgabenpauschale +
+        (klasse === "2" ? T.entlastungKlasse2 : 0);
   const zve = jahreslohn - tabellenFreibetraege - vorsorgepauschaleJahr;
 
   const steuerJahr = jahresLohnsteuer(zve, klasse);
@@ -246,15 +268,15 @@ export function bruttoNetto(inp: BruttoNettoInput): BruttoNettoResult {
   // Freibetrag (beide Elternteile zusammen 9.756 €), V/VI keiner.
   const kfbFaktor =
     klasse === "1" || klasse === "4" ? 0.5 : klasse === "2" || klasse === "3" ? 1 : 0;
-  const kinderfreibetragJahr = kinder * kfbFaktor * 2 * TAX_2026.kinderfreibetrag;
+  const kinderfreibetragJahr = kinder * kfbFaktor * 2 * T.kinderfreibetrag;
   const jbmg = jahresLohnsteuer(zve - kinderfreibetragJahr, klasse);
 
-  const soliFreigrenze = TAX_2026.soliFreigrenze * (klasse === "3" ? 2 : 1);
+  const soliFreigrenze = T.soliFreigrenze * (klasse === "3" ? 2 : 1);
   const soliJahr =
     jbmg > soliFreigrenze
       ? Math.min(
           Math.ceil(jbmg * 0.055 * 100) / 100,
-          Math.ceil((jbmg - soliFreigrenze) * TAX_2026.soliGleitzone * 100) / 100,
+          Math.ceil((jbmg - soliFreigrenze) * T.soliGleitzone * 100) / 100,
         )
       : 0;
   const soliMonat = Math.floor((soliJahr * 100) / 12) / 100;
@@ -300,6 +322,7 @@ export interface WunschnettoInput {
   kinderlos: boolean;
   kinder?: number;
   sachsen?: boolean;
+  jahr?: Rechenjahr;
 }
 
 export interface WunschnettoResult extends BruttoNettoResult {
@@ -324,6 +347,7 @@ export function wunschnetto(inp: WunschnettoInput): WunschnettoResult {
     kinderlos: inp.kinderlos,
     kinder: inp.kinder,
     sachsen: inp.sachsen,
+    jahr: inp.jahr,
   };
   const nettoBei = (bruttoCent: number) =>
     bruttoNetto({ brutto: bruttoCent / 100, ...basis }).netto;

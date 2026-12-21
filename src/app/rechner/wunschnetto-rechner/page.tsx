@@ -6,7 +6,7 @@ import { FAQ_WUNSCHNETTO, SITE, socialMeta } from "@/lib/data";
 import { fmtEUR, wunschnetto } from "@/lib/calc";
 
 export const metadata: Metadata = {
-  title: "Wunschnetto-Rechner — Brutto aus Netto berechnen",
+  title: "Wunschnetto-Rechner",
   description:
     "Kostenloser Wunschnetto-Rechner: Aus Ihrem gewünschten Nettogehalt das nötige Bruttogehalt berechnen — mit Lohnsteuer nach amtlichem Programmablaufplan 2026 und allen Sozialabgaben. Sofort, ohne Anmeldung.",
   keywords: ["wunschnetto rechner", "netto brutto rechner", "wunschgehalt berechnen", "brutto aus netto berechnen"],
@@ -86,7 +86,7 @@ export default function Page() {
           </p>
           <p className="mt-3 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
             Die Gegenrichtung — vom Brutto zum Netto — rechnet unser{" "}
-            <Link href="/rechner/brutto-netto-rechner-2026" className="font-semibold underline hover:text-gold-600 dark:hover:text-gold-300">
+            <Link href="/rechner/brutto-netto-rechner" className="font-semibold underline hover:text-gold-600 dark:hover:text-gold-300">
               Brutto-Netto-Rechner 2026
             </Link>
             . Was Ihr Gehalt pro Stunde wert ist, zeigt der{" "}
@@ -153,7 +153,7 @@ export default function Page() {
 
         <RelatedCalculators
           currentSlug="wunschnetto-rechner"
-          slugs={["brutto-netto-rechner-2026", "stundenlohnrechner", "arbeitszeitrechner"]}
+          slugs={["brutto-netto-rechner", "stundenlohnrechner", "arbeitszeitrechner"]}
         />
       </div>
     </div>

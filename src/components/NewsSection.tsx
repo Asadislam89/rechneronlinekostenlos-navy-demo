@@ -45,7 +45,7 @@ const BEISPIELE: NewsItem[] = [
     quelle: "BMF (Beispiel)",
     quelleUrl: "https://www.bundesfinanzministerium.de",
     datum: "Beispiel-Datum",
-    rechner: { label: "Brutto-Netto-Rechner öffnen", href: "/rechner/brutto-netto-rechner-2026" },
+    rechner: { label: "Brutto-Netto-Rechner öffnen", href: "/rechner/brutto-netto-rechner" },
     icon: "steuer",
   },
   {
@@ -55,7 +55,7 @@ const BEISPIELE: NewsItem[] = [
     quelle: "BMAS (Beispiel)",
     quelleUrl: "https://www.bmas.de",
     datum: "Beispiel-Datum",
-    rechner: { label: "Brutto-Netto-Rechner öffnen", href: "/rechner/brutto-netto-rechner-2026" },
+    rechner: { label: "Brutto-Netto-Rechner öffnen", href: "/rechner/brutto-netto-rechner" },
     icon: "sozial",
   },
 ];

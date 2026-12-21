@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_MWST, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Mehrwertsteuer-Rechner — Netto zu Brutto (19 % / 7 %)",
+  title: "Mehrwertsteuer-Rechner",
   description:
     "Kostenloser Mehrwertsteuer-Rechner: Nettobeträge in Bruttobeträge umrechnen — und umgekehrt. Mit 19 % und 7 % MwSt. nach § 12 UStG. Sofort, ohne Anmeldung.",
   keywords: ["mehrwertsteuer rechner", "mwst berechnen", "netto brutto rechner", "umsatzsteuer 19 7 prozent"],

@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_PROZENT, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Prozentrechner — Prozentwert, Prozentsatz & Grundwert berechnen",
+  title: "Prozentrechner",
   description:
     "Kostenloser Prozentrechner: Prozentwert, Prozentsatz und Grundwert berechnen — auch Rabatt und Aufschlag. Mit Formeln und Rechenweg, sofort und ohne Anmeldung.",
   keywords: ["prozentrechner", "prozent berechnen", "prozentwert", "prozentsatz", "rabatt berechnen"],

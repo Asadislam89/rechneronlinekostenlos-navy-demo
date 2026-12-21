@@ -4,7 +4,7 @@ import { Breadcrumb, CalculatorCard } from "@/components/CalcShell";
 import { CALCULATORS, CATEGORIES, SITE, categorySlug, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Rechner nach Kategorien",
+  title: "Rechner-Kategorien",
   description:
     "Alle Rechner nach Kategorien sortiert: Arbeit & Gehalt, Prozent & Rabatt, Steuern & MwSt, Mathe & Alltag.",
   alternates: { canonical: `${SITE.url}/kategorien` },

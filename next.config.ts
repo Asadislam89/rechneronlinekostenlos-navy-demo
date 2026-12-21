@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/rechner/brutto-netto-rechner",
-        destination: "/rechner/brutto-netto-rechner-2026",
+        source: "/rechner/brutto-netto-rechner-2026",
+        destination: "/rechner/brutto-netto-rechner",
         permanent: true,
       },
       {

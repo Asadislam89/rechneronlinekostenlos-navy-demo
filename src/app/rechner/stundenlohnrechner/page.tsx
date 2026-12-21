@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_STUNDENLOHN, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Stundenlohnrechner — Stundenlohn aus Gehalt berechnen",
+  title: "Stundenlohnrechner",
   description:
     "Kostenloser Stundenlohnrechner: Bruttogehalt in Stundenlohn umrechnen — mit Mindestlohn-Vergleich 2026 (13,90 €) und 2027 (14,60 €) sowie Minijob-Check. Sofort, ohne Anmeldung.",
   keywords: ["stundenlohnrechner", "stundenlohn berechnen", "mindestlohn 2026", "mindestlohn 2027", "gehalt in stundenlohn umrechnen"],
@@ -134,7 +134,7 @@ export default function Page() {
 
         <RelatedCalculators
           currentSlug="stundenlohnrechner"
-          slugs={["brutto-netto-rechner-2026", "arbeitszeitrechner"]}
+          slugs={["brutto-netto-rechner", "arbeitszeitrechner"]}
         />
       </div>
     </div>

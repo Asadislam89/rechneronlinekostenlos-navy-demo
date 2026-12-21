@@ -28,7 +28,7 @@ export function SiteName({ className = "", comClassName = "text-gold-400" }: { c
 export function CalcIcon({ slug, className = "h-8 w-8" }: { slug: string; className?: string }) {
   const common = { className, "aria-hidden": true as const, viewBox: "0 0 32 32", fill: "none" };
   switch (slug) {
-    case "brutto-netto-rechner-2026":
+    case "brutto-netto-rechner":
       return (
         <svg {...common}>
           <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="2" />

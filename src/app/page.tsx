@@ -9,11 +9,11 @@ import { NewsSection } from "@/components/NewsSection";
 import { bruttoNetto, fmtEUR } from "@/lib/calc";
 
 export const metadata: Metadata = {
-  title: "Kostenlose Online-Rechner für Deutschland",
+  title: "Kostenlose Online-Rechner",
   description:
-    "Brutto-Netto-Rechner 2026, Wunschnetto-Rechner, Stundenlohnrechner, Rentenrechner, Prozentrechner, Mehrwertsteuer-Rechner, Arbeitszeitrechner und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser.",
+    "Brutto-Netto, Wunschnetto, Stundenlohn, Rente, Prozent, MwSt, Arbeitszeit und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser rechnen.",
   alternates: { canonical: SITE.url },
-  ...socialMeta("", "Kostenlose Online-Rechner für Deutschland", "Brutto-Netto-Rechner 2026, Wunschnetto-Rechner, Stundenlohnrechner, Rentenrechner, Prozentrechner, Mehrwertsteuer-Rechner, Arbeitszeitrechner und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser."),
+  ...socialMeta("", "Kostenlose Online-Rechner für Deutschland", "Brutto-Netto, Wunschnetto, Stundenlohn, Rente, Prozent, MwSt, Arbeitszeit und Taschenrechner — kostenlos, ohne Anmeldung, direkt im Browser rechnen."),
 };
 
 /** Organization + WebSite JSON-LD für die Startseite. */
@@ -44,7 +44,7 @@ function HomeJsonLd() {
 }
 
 const POPULAR_PILLS = [
-  { label: "Brutto-Netto-Rechner", href: "/rechner/brutto-netto-rechner-2026" },
+  { label: "Brutto-Netto-Rechner", href: "/rechner/brutto-netto-rechner" },
   { label: "Prozentrechner", href: "/rechner/prozentrechner" },
   { label: "MwSt-Rechner", href: "/rechner/mehrwertsteuer-rechner" },
   { label: "Arbeitszeitrechner", href: "/rechner/arbeitszeitrechner" },
@@ -73,7 +73,7 @@ export default function Home() {
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B3CFE5]">
                 {CALCULATORS.length === 8 ? "Acht" : CALCULATORS.length} kostenlose Rechner für Gehalt,
-                Steuern, Rente und Alltag. Mit den amtlichen Werten für 2026.
+                Steuern, Rente und Alltag. Mit den amtlichen Werten für 2026 und Vorschau 2027.
               </p>
               <div className="mt-7 max-w-xl">
                 <SearchBox large showButton placeholder="Rechner suchen …" />
@@ -116,7 +116,7 @@ export default function Home() {
               <p className="mt-2 text-[13px] leading-relaxed text-[#B3CFE5]">
                 Steuerklasse I, kinderlos — amtlicher Programmablaufplan 2026.
               </p>
-              <Link href="/rechner/brutto-netto-rechner-2026" className="mt-3 inline-block text-sm font-bold text-white underline decoration-[#B3CFE5]/60 underline-offset-4 hover:decoration-white">
+              <Link href="/rechner/brutto-netto-rechner" className="mt-3 inline-block text-sm font-bold text-white underline decoration-[#B3CFE5]/60 underline-offset-4 hover:decoration-white">
                 Eigenes Netto berechnen →
               </Link>
             </div>
@@ -228,7 +228,7 @@ export default function Home() {
           .
         </p>
         <p className="mt-2 text-center text-xs">
-          <Link href={calcUrl("brutto-netto-rechner-2026")} className="underline hover:text-gold-600 dark:hover:text-gold-300">
+          <Link href={calcUrl("brutto-netto-rechner")} className="underline hover:text-gold-600 dark:hover:text-gold-300">
             Brutto-Netto-Rechner 2026
           </Link>
           {" · "}

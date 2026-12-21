@@ -4,7 +4,7 @@ import { Breadcrumb } from "@/components/CalcShell";
 import { CALCULATORS, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Ratgeber — Anleitungen zu allen Rechnern",
+  title: "Ratgeber",
   description:
     "Ratgeber und Anleitungen: Brutto-Netto, Stundenlohn, Rente, Prozent, Mehrwertsteuer, Arbeitszeit und Taschenrechner — Formeln, Beispiele und häufige Fragen.",
   alternates: { canonical: `${SITE.url}/ratgeber` },
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const GUIDES = [
   {
-    slug: "brutto-netto-rechner-2026",
+    slug: "brutto-netto-rechner",
     title: "Brutto-Netto verstehen: Was bleibt vom Gehalt?",
     text: "Lohnsteuer nach § 32a EStG, Sozialabgaben 2026, Solidaritätszuschlag und Kirchensteuer — Schritt für Schritt erklärt, mit einem durchgerechneten Beispiel (4.500 € brutto, Steuerklasse I, kinderlos → 2.871,09 € netto).",
     anchor: "#so-funktioniert",

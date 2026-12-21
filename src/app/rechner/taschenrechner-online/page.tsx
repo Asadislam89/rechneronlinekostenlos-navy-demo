@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_TASCHENRECHNER, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Taschenrechner online — kostenlos, ohne App",
+  title: "Taschenrechner online",
   description:
     "Kostenloser Taschenrechner online: Grundrechenarten, Prozent, Wurzel und Quadrat — direkt im Browser, ohne App und ohne Installation. Auch per Tastatur bedienbar.",
   keywords: ["taschenrechner online", "rechner online", "taschenrechner kostenlos", "online rechner"],

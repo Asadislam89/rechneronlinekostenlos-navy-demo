@@ -6,7 +6,7 @@ import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, 
     berechnet (keine hartcodierten Zahlen), Standardeingaben der Tools. */
 function liveExample(slug: string): { main: string; sub?: string } | null {
   switch (slug) {
-    case "brutto-netto-rechner-2026": {
+    case "brutto-netto-rechner": {
       const netto = bruttoNetto({ brutto: 3500, steuerklasse: "1", kirchensteuer: 0, kinderlos: false }).netto;
       return { main: `3.500 € brutto → ${fmtEUR(netto)} € netto`, sub: "Steuerklasse I · amtlicher Programmablaufplan 2026" };
     }
@@ -214,7 +214,7 @@ export function TrustPoints() {
 
 export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
   const example = liveExample(calc.slug);
-  const isBrutto = calc.slug === "brutto-netto-rechner-2026";
+  const isBrutto = calc.slug === "brutto-netto-rechner";
   return (
     <Link
       href={calcUrl(calc.slug)}
@@ -255,7 +255,7 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
 
 /** Badge oben links auf der News-Style-Karte (Startseite, Demo). */
 const CARD_BADGE: Record<string, string> = {
-  "brutto-netto-rechner-2026": "2026",
+  "brutto-netto-rechner": "2026",
   "wunschnetto-rechner": "Netto → Brutto",
   prozentrechner: "Kostenlos",
   "mehrwertsteuer-rechner": "19 % & 7 %",

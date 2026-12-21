@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "RechnerOnlineKostenlos — Kostenlose Online-Rechner für Deutschland",
+    default: "RechnerOnlineKostenlos — Online-Rechner",
     template: "%s | RechnerOnlineKostenlos",
   },
   description:
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     "Arbeitszeitrechner",
     "Taschenrechner online",
   ],
-  authors: [{ name: SITE.inhaber }],
+  authors: [{ name: SITE.autor }],
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",

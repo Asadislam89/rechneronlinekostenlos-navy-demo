@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_ARBEITSZEIT, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Arbeitszeitrechner — Arbeitszeit & Überstunden berechnen",
+  title: "Arbeitszeitrechner",
   description:
     "Kostenloser Arbeitszeitrechner: Arbeitszeit aus Arbeitsbeginn, Arbeitsende und Pause berechnen — inklusive Überstunden und Dezimalstunden. Sofort, ohne Anmeldung.",
   keywords: ["arbeitszeitrechner", "arbeitszeit berechnen", "überstunden berechnen", "dezimalstunden"],

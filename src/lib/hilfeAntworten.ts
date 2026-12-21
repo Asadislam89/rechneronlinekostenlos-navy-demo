@@ -34,7 +34,7 @@ export const HILFE_CHIPS: HilfeChip[] = [
 ];
 
 const TOOL_LINKS = [
-  { label: "Brutto-Netto-Rechner 2026", href: "/rechner/brutto-netto-rechner-2026" },
+  { label: "Brutto-Netto-Rechner 2026", href: "/rechner/brutto-netto-rechner" },
   { label: "Wunschnetto-Rechner", href: "/rechner/wunschnetto-rechner" },
   { label: "Stundenlohnrechner", href: "/rechner/stundenlohnrechner" },
   { label: "Rentenrechner", href: "/rechner/rentenrechner" },
@@ -125,7 +125,7 @@ export function hilfeAntwort(eingabe: string): HilfeAntwort {
   if (hat(q, ["brutto", "bruto", "netto", "neto", "gehalt", "lohnsteuer", "steuerklasse", "soli", "kirchensteuer", "vorsorgepauschale"])) {
     return {
       text: "Der Brutto-Netto-Rechner 2026 berechnet Ihr Nettogehalt nach dem amtlichen Programmablaufplan (PAP) 2026 des BMF — inklusive Vorsorgepauschale, allen Steuerklassen, Kinderzahl, Sachsen-Pflegebeitrag, Solidaritätszuschlag und Kirchensteuer. Beispiel: 4.500 € brutto, Steuerklasse I, kinderlos → 2.871,09 € netto. Abweichungen sind möglich, wenn Ihre Krankenkasse einen anderen Zusatzbeitrag als den Durchschnitt (2,9 %) verlangt oder ELStAM-Freibeträge eingetragen sind.",
-      links: [{ label: "Brutto-Netto-Rechner öffnen", href: "/rechner/brutto-netto-rechner-2026" }],
+      links: [{ label: "Brutto-Netto-Rechner öffnen", href: "/rechner/brutto-netto-rechner" }],
     };
   }
   if (hat(q, ["stundenlohn", "stunden", "wochenstunden"])) {

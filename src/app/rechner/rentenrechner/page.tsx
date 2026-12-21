@@ -4,7 +4,7 @@ import { Breadcrumb, Faq, RelatedCalculators, SourcesBlock } from "@/components/
 import { FAQ_RENTEN, SITE, socialMeta } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Rentenrechner — Gesetzliche Rente schätzen (Werte 2026)",
+  title: "Rentenrechner",
   description:
     "Kostenloser Rentenrechner: gesetzliche Rente aus Entgeltpunkten schätzen — mit Rentenwert 2026 (42,52 €), Regelaltersgrenze, Abschlägen und Netto-Schätzung. Sofort, ohne Anmeldung.",
   keywords: ["rentenrechner", "rente berechnen", "entgeltpunkte berechnen", "rentenwert 2026", "abschlag rente"],
@@ -148,7 +148,7 @@ export default function Page() {
 
         <RelatedCalculators
           currentSlug="rentenrechner"
-          slugs={["brutto-netto-rechner-2026", "stundenlohnrechner"]}
+          slugs={["brutto-netto-rechner", "stundenlohnrechner"]}
         />
       </div>
     </div>

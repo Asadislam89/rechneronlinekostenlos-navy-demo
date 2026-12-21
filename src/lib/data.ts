@@ -8,9 +8,10 @@ export const SITE = {
   name: "RechnerOnlineKostenlos",
   domain: "rechneronlinekostenlos.com",
   url: "https://rechneronlinekostenlos.com",
-  email: "johnazball@gmail.com",
+  email: "contact@rechneronlinekostenlos.com",
   inhaber: "Asad Islam",
-  adresse: "604 C. Hoare, San Juan, Puerto Rico 00907",
+  autor: "Asad Khan",
+  adresse: "H 8 St 29 Area 4D Karachi",
   updated: "13. Dezember 2026",
   updatedShort: "13.12.2026",
 } as const;
@@ -67,8 +68,8 @@ export interface CalculatorMeta {
 
 export const CALCULATORS: CalculatorMeta[] = [
   {
-    slug: "brutto-netto-rechner-2026",
-    title: "Brutto-Netto-Rechner 2026",
+    slug: "brutto-netto-rechner",
+    title: "Brutto-Netto-Rechner",
     shortTitle: "Brutto-Netto",
     description:
       "Vom Bruttogehalt zum Nettogehalt — mit Lohnsteuer, Sozialabgaben, Solidaritätszuschlag und Kirchensteuer.",
