@@ -781,3 +781,135 @@ export function rentenSchaetzung(inp: RentenInput): RentenResult {
     ueberBBG: jahresbrutto > RENTE_2026.bbgJahr,
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Teilzeitrechner (Demo 21.12.2026)                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Übergangsbereich (Midijob), § 20 Abs. 2 und 2a SGB IV:
+ * 2026: 603,01–2.000 €, Faktor F 0,6619 (Gesamtbeitragssatz 42,3 %,
+ * BMAS-Bekanntmachung BAnz AT 18.12.2025 B5). 2027: 633,01–2.000 €,
+ * Faktor F rechnerisch 0,7683 (32,5 % ÷ 42,3 % nach neuem Zähler ab
+ * 2027) — amtliche Bekanntgabe durch das BMAS steht noch aus, daher
+ * Vorschau. Minijob-Grenze 603 € (2026) / 633 € (2027),
+ * Minijob-Zentrale. Lohnsteuer PAP 2026 (2027 Übergangsregelung).
+ */
+export const MIDIJOB = {
+  2026: { grenze: 603, faktorF: 0.6619, vorschau: false },
+  2027: { grenze: 633, faktorF: 0.7683, vorschau: true },
+} as const;
+
+export type Beschaeftigungsart = "minijob" | "midijob" | "normal";
+
+export interface TeilzeitBetragResult {
+  brutto: number;
+  art: Beschaeftigungsart;
+  beGesamt: number | null; // beitragspflichtige Einnahme gesamt (Midijob)
+  beArbeitnehmer: number | null; // BE für den Arbeitnehmeranteil (Midijob)
+  svArbeitnehmer: number;
+  steuer: number; // Lohnsteuer + Soli + Kirchensteuer
+  netto: number;
+}
+
+export interface TeilzeitInput {
+  vollBrutto: number;
+  vollStunden: number;
+  teilStunden: number;
+  steuerklasse: Steuerklasse;
+  kirchensteuer: 0 | 8 | 9;
+  kinderlos: boolean;
+  jahr: Rechenjahr;
+}
+
+export interface TeilzeitResult {
+  anteilProzent: number;
+  voll: TeilzeitBetragResult;
+  teil: TeilzeitBetragResult;
+  differenzBrutto: number;
+  differenzNetto: number;
+}
+
+function teilzeitBetrag(brutto: number, inp: TeilzeitInput): TeilzeitBetragResult {
+  const { grenze: G, faktorF: F } = MIDIJOB[inp.jahr];
+  const engine = bruttoNetto({
+    brutto,
+    steuerklasse: inp.steuerklasse,
+    kirchensteuer: inp.kirchensteuer,
+    kinderlos: inp.kinderlos,
+    jahr: inp.jahr,
+  });
+  const steuer = engine.steuerMonat + engine.soliMonat + engine.kistMonat;
+  if (brutto <= G) {
+    // Minijob: keine normalen Arbeitnehmer-Abzüge; Arbeitgeber zahlt
+    // Pauschalen an die Minijob-Zentrale. Optionaler RV-Eigenanteil
+    // und pauschale Steuer sind hier nicht abgezogen (Hinweis Seite).
+    return { brutto, art: "minijob", beGesamt: null, beArbeitnehmer: null, svArbeitnehmer: 0, steuer: 0, netto: brutto };
+  }
+  if (brutto <= 2000) {
+    const beGesamt = F * G + (2000 / (2000 - G) - (G / (2000 - G)) * F) * (brutto - G);
+    const beAN = (2000 / (2000 - G)) * (brutto - G);
+    const T = inp.jahr === 2027 ? TAX_2027 : TAX_2026;
+    const pvSatzAN = T.pvAN + (inp.kinderlos ? T.pvKinderlos : 0);
+    const svAN = beAN * (T.rvAN + T.avAN + T.kvAN + pvSatzAN);
+    return {
+      brutto, art: "midijob", beGesamt, beArbeitnehmer: beAN,
+      svArbeitnehmer: svAN, steuer, netto: brutto - svAN - steuer,
+    };
+  }
+  return {
+    brutto, art: "normal", beGesamt: null, beArbeitnehmer: null,
+    svArbeitnehmer: engine.sv, steuer, netto: engine.netto,
+  };
+}
+
+export function teilzeit(inp: TeilzeitInput): TeilzeitResult {
+  const anteil = inp.vollStunden > 0 ? inp.teilStunden / inp.vollStunden : 0;
+  const teilBrutto = inp.vollBrutto * anteil;
+  const voll = teilzeitBetrag(inp.vollBrutto, inp);
+  const teil = teilzeitBetrag(teilBrutto, inp);
+  return {
+    anteilProzent: anteil * 100,
+    voll, teil,
+    differenzBrutto: voll.brutto - teil.brutto,
+    differenzNetto: voll.netto - teil.netto,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Urlaubsanspruch Teilzeit (Demo 21.12.2026)                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * BUrlG § 3: mindestens 24 Werktage (6-Tage-Woche) = 20 Arbeitstage
+ * bei 5-Tage-Woche. § 5 Abs. 1: Teilurlaub 1/12 je vollem Monat in
+ * den dort genannten Fällen; § 5 Abs. 2: Bruchteile ab einem halben
+ * Tag auf volle Tage aufrunden (nur Teilurlaub).
+ */
+export interface UrlaubInput {
+  vollTage: number; // Arbeitstage/Woche Vollzeit
+  teilTage: number; // Arbeitstage/Woche Teilzeit
+  vollAnspruch: number; // Urlaubstage/Jahr Vollzeit
+  monate: number; // volle Monate im Kalenderjahr (1–12)
+}
+
+export interface UrlaubResult {
+  anspruchJahr: number; // exakter Jahresanspruch Teilzeit
+  wochen: number; // = Urlaubswochen
+  gesetzlichMindestens: number; // 24 × teilTage / 6
+  teilurlaubExakt: number; // anspruchJahr × monate / 12
+  teilurlaubGerundet: number; // § 5 Abs. 2
+}
+
+export function urlaubTeilzeit(inp: UrlaubInput): UrlaubResult {
+  const anspruchJahr = inp.vollTage > 0 ? (inp.vollAnspruch * inp.teilTage) / inp.vollTage : 0;
+  const teilurlaubExakt = (anspruchJahr * Math.min(12, Math.max(0, inp.monate))) / 12;
+  const bruch = teilurlaubExakt - Math.floor(teilurlaubExakt);
+  return {
+    anspruchJahr,
+    wochen: inp.teilTage > 0 ? anspruchJahr / inp.teilTage : 0,
+    gesetzlichMindestens: (24 * inp.teilTage) / 6,
+    teilurlaubExakt,
+    teilurlaubGerundet: bruch >= 0.5 ? Math.ceil(teilurlaubExakt) : Math.floor(teilurlaubExakt),
+  };
+}

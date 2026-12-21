@@ -23,6 +23,8 @@ export interface HilfeChip {
 export const HILFE_CHIPS: HilfeChip[] = [
   { label: "Brutto-Netto", frage: "Was macht der Brutto-Netto-Rechner?" },
   { label: "Wunschnetto", frage: "Was macht der Wunschnetto-Rechner?" },
+  { label: "Teilzeit", frage: "Was macht der Teilzeitrechner?" },
+  { label: "Urlaub Teilzeit", frage: "Wie viele Urlaubstage habe ich in Teilzeit?" },
   { label: "Stundenlohn", frage: "Was macht der Stundenlohnrechner?" },
   { label: "Rente", frage: "Was macht der Rentenrechner?" },
   { label: "Prozent", frage: "Was macht der Prozentrechner?" },
@@ -36,6 +38,8 @@ export const HILFE_CHIPS: HilfeChip[] = [
 const TOOL_LINKS = [
   { label: "Brutto-Netto-Rechner 2026", href: "/rechner/brutto-netto-rechner" },
   { label: "Wunschnetto-Rechner", href: "/rechner/wunschnetto-rechner" },
+  { label: "Teilzeitrechner", href: "/rechner/teilzeitrechner" },
+  { label: "Urlaubsanspruch Teilzeit", href: "/rechner/urlaubsanspruch-teilzeit" },
   { label: "Stundenlohnrechner", href: "/rechner/stundenlohnrechner" },
   { label: "Rentenrechner", href: "/rechner/rentenrechner" },
   { label: "Prozentrechner", href: "/rechner/prozentrechner" },
@@ -63,13 +67,13 @@ export function hilfeAntwort(eingabe: string): HilfeAntwort {
 
   if (hat(q, ["hallo", "guten tag", "hi ", "servus", "moin"])) {
     return {
-      text: "Hallo! Ich bin der automatische Hilfe-Assistent dieser Website. Fragen Sie mich zu einem der 8 Rechner — oder wählen Sie unten einen Knopf.",
+      text: "Hallo! Ich bin der automatische Hilfe-Assistent dieser Website. Fragen Sie mich zu einem der 10 Rechner — oder wählen Sie unten einen Knopf.",
       links: TOOL_LINKS,
     };
   }
   if (hat(q, ["kostenlos", "kosten", "kostet", "gratis", "umsonst", "gebuehr", "preis", "bezahlen", "abo", "anmeldung", "registrier"])) {
     return {
-      text: "Ja, alle 8 Rechner sind kostenlos und ohne Anmeldung nutzbar. Es gibt kein Abo und keine versteckten Kosten.",
+      text: "Ja, alle 10 Rechner sind kostenlos und ohne Anmeldung nutzbar. Es gibt kein Abo und keine versteckten Kosten.",
       links: [{ label: "Alle Rechner ansehen", href: "/alle-rechner" }],
     };
   }
@@ -120,6 +124,18 @@ export function hilfeAntwort(eingabe: string): HilfeAntwort {
     return {
       text: "Der Wunschnetto-Rechner rechnet umgekehrt: Sie geben das Netto ein, das Sie monatlich haben möchten, und er ermittelt das dafür nötige Bruttogehalt — mit Lohnsteuer nach dem amtlichen Programmablaufplan 2026 und allen Sozialabgaben. Beispiel: 2.871,09 € Wunschnetto in Steuerklasse I, kinderlos, entsprechen 4.500 € brutto.",
       links: [{ label: "Wunschnetto-Rechner öffnen", href: "/rechner/wunschnetto-rechner" }],
+    };
+  }
+  if (hat(q, ["urlaub", "urlaubstage", "urlaubsanspruch"])) {
+    return {
+      text: "Der Urlaubsanspruch in Teilzeit wird anteilig nach Ihren Arbeitstagen pro Woche berechnet — die Zahl der Urlaubswochen bleibt gleich. Beispiel: 30 Tage Vollzeit bei 5 Tagen/Woche ergeben bei 3 Tagen/Woche 18 Urlaubstage, also dieselben 6 Wochen. Gesetzlich sind es mindestens 24 Werktage (6-Tage-Woche) nach § 3 BUrlG.",
+      links: [{ label: "Urlaubsanspruch Teilzeit berechnen", href: "/rechner/urlaubsanspruch-teilzeit" }],
+    };
+  }
+  if (hat(q, ["teilzeit"])) {
+    return {
+      text: "Der Teilzeitrechner rechnet Ihr Vollzeit-Brutto auf Ihre Teilzeitstunden um und zeigt Brutto und Netto für Vollzeit und Teilzeit nebeneinander — inklusive Minijob-Grenze (603 € in 2026, 633 € ab 2027) und reduzierter Midijob-Beiträge im Übergangsbereich bis 2.000 €. Beispiel: 4.500 € bei 40 Stunden werden bei 30 Stunden zu 3.375 € brutto.",
+      links: [{ label: "Teilzeitrechner öffnen", href: "/rechner/teilzeitrechner" }],
     };
   }
   if (hat(q, ["brutto", "bruto", "netto", "neto", "gehalt", "lohnsteuer", "steuerklasse", "soli", "kirchensteuer", "vorsorgepauschale"])) {

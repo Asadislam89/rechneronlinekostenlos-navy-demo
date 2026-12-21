@@ -72,7 +72,7 @@ export default function Home() {
                 Rechnen Sie Ihr Geld — einfach und genau.
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B3CFE5]">
-                {CALCULATORS.length === 8 ? "Acht" : CALCULATORS.length} kostenlose Rechner für Gehalt,
+                {CALCULATORS.length === 10 ? "Zehn" : CALCULATORS.length} kostenlose Rechner für Gehalt,
                 Steuern, Rente und Alltag. Mit den amtlichen Werten für 2026 und Vorschau 2027.
               </p>
               <div className="mt-7 max-w-xl">

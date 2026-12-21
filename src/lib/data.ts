@@ -90,6 +90,28 @@ export const CALCULATORS: CalculatorMeta[] = [
     keywords: ["wunschnetto rechner", "netto brutto rechner", "wunschgehalt berechnen", "brutto aus netto berechnen"],
   },
   {
+    slug: "teilzeitrechner",
+    title: "Teilzeitrechner",
+    shortTitle: "Teilzeit",
+    description:
+      "Teilzeitgehalt aus Vollzeit berechnen — Brutto und Netto im Vergleich, mit Minijob- und Midijob-Check 2026/2027.",
+    category: "Arbeit & Gehalt",
+    purpose: "Teilzeitgehalt",
+    categories: ["Arbeit & Gehalt"],
+    keywords: ["teilzeitrechner", "teilzeit gehalt berechnen", "teilzeit netto", "midijob rechner"],
+  },
+  {
+    slug: "urlaubsanspruch-teilzeit",
+    title: "Urlaubsanspruch Teilzeit",
+    shortTitle: "Urlaub Teilzeit",
+    description:
+      "Urlaubstage in Teilzeit berechnen — anteilig nach Arbeitstagen pro Woche, mit gesetzlichem Mindesturlaub nach BUrlG.",
+    category: "Arbeit & Gehalt",
+    purpose: "Urlaubstage",
+    categories: ["Arbeit & Gehalt"],
+    keywords: ["urlaubsanspruch teilzeit", "urlaubstage teilzeit berechnen", "mindesturlaub teilzeit"],
+  },
+  {
     slug: "prozentrechner",
     title: "Prozentrechner",
     shortTitle: "Prozent",
@@ -167,7 +189,7 @@ export const CATEGORIES: Category[] = [
   {
     name: "Arbeit & Gehalt",
     description: "Gehalt, Arbeitszeit und alles rund um den Job.",
-    count: 5,
+    count: 7,
   },
   {
     name: "Prozent & Rabatt",
@@ -391,4 +413,20 @@ export const FAQ_WUNSCHNETTO: FaqItem[] = [
     q: "Warum kann mein tatsächliches Netto abweichen?",
     a: "Der Rechner nutzt den durchschnittlichen Zusatzbeitrag 2026 von 2,9 %; Ihre Krankenkasse kann einen anderen Satz verlangen. Auch ELStAM-Freibeträge, vermögenswirksame Leistungen oder ein Dienstwagen verändern das Netto und sind hier nicht eingerechnet.",
   },
+];
+
+export const FAQ_TEILZEIT: FaqItem[] = [
+  { q: "Wie berechnet man das Teilzeitgehalt aus dem Vollzeitgehalt?", a: "Teilzeit-Brutto = Vollzeit-Brutto × Teilzeitstunden ÷ Vollzeitstunden. Beispiel: 4.500 € bei 40 Stunden werden bei 30 Stunden zu 4.500 × 30 ÷ 40 = 3.375 € brutto. Das Netto sinkt weniger stark, weil Lohnsteuer und Sozialabgaben mit dem Gehalt fallen." },
+  { q: "Was ist ein Midijob (Übergangsbereich)?", a: "Wer regelmäßig mehr als 603 € und höchstens 2.000 € im Monat verdient (2026), ist im Übergangsbereich nach § 20 Abs. 2 SGB IV. Arbeitnehmer zahlen dann reduzierte Sozialbeiträge: Sie werden von einer verminderten beitragspflichtigen Einnahme berechnet und steigen gleitend bis 2.000 € auf den vollen Satz." },
+  { q: "Was gilt, wenn mein Teilzeitgehalt unter 603 € liegt?", a: "Dann liegt in der Regel ein Minijob mit Verdienstgrenze vor (2026: 603 €, ab 2027: 633 €). Normale Arbeitnehmer-Abzüge fallen nicht an; der Arbeitgeber zahlt Pauschalbeiträge an die Minijob-Zentrale. Freiwillig können Sie den Eigenanteil zur Rentenversicherung zahlen, wenn Sie sich nicht befreien lassen." },
+  { q: "Warum ist das Teilzeit-Netto anteilig höher als das Vollzeit-Netto?", a: "Die Lohnsteuer steigt überproportional mit dem Einkommen. Bei weniger Brutto zahlen Sie prozentual weniger Steuer, deshalb bleibt vom Teilzeit-Brutto anteilig mehr Netto übrig als in Vollzeit." },
+  { q: "Gilt der Rechner auch für 2027?", a: "Ja, mit Vorschau: Minijob-Grenze 633 € und die Sozialabgaben-Werte 2027 sind eingerechnet. Der Faktor F für den Midijob (0,7683) und die Lohnsteuer (noch Programmablaufplan 2026 nach der Übergangsregelung) sind vorläufig, weil die amtlichen Werte noch nicht endgültig bekannt gegeben sind." },
+];
+
+export const FAQ_URLAUB_TEILZEIT: FaqItem[] = [
+  { q: "Wie viele Urlaubstage habe ich in Teilzeit?", a: "Der Anspruch wird anteilig nach Ihren Arbeitstagen pro Woche berechnet: Vollzeit-Anspruch × Ihre Tage ÷ Vollzeit-Tage. Bei 30 Tagen Vollzeit (5 Tage/Woche) und 3 Tagen Teilzeit sind das 30 × 3 ÷ 5 = 18 Urlaubstage — also dieselben 6 Wochen wie in Vollzeit." },
+  { q: "Was ist der gesetzliche Mindesturlaub in Teilzeit?", a: "Nach § 3 Bundesurlaubsgesetz sind es mindestens 24 Werktage bei einer 6-Tage-Woche, also 4 Wochen. Umgerechnet: 20 Tage bei 5 Tagen, 16 bei 4 Tagen, 12 bei 3 Tagen und 8 bei 2 Tagen pro Woche. Mehr Urlaub aus Vertrag oder Tarif bleibt möglich." },
+  { q: "Bekomme ich in Teilzeit weniger Urlaubswochen?", a: "Nein. Teilzeitkräfte haben denselben Anspruch in Wochen wie Vollzeitkräfte, nur die Zahl der Urlaubstage ist kleiner, weil sie an weniger Tagen pro Woche arbeiten. Ein Urlaubstag in Teilzeit ist dafür ein ganzer freier Arbeitstag." },
+  { q: "Was ist Teilurlaub nach § 5 BUrlG?", a: "In bestimmten Fällen — zum Beispiel beim Eintritt nach dem 1. Juli oder Ausscheiden in der ersten Jahreshälfte — gibt es ein Zwölftel des Jahresurlaubs je vollem Beschäftigungsmonat. Bruchteile von mindestens einem halben Tag werden dann auf volle Tage aufgerundet (§ 5 Abs. 2 BUrlG)." },
+  { q: "Wie wird gerundet, wenn keine ganze Zahl herauskommt?", a: "Beim normalen Jahresanspruch darf der Arbeitgeber Bruchteile nicht einfach streichen; oft wird anteilig in Stunden oder Tagen gewährt. Nur beim Teilurlaub schreibt § 5 Abs. 2 BUrlG das Aufrunden ab einem halben Tag vor. Der Rechner zeigt den exakten Wert und die Teilurlaub-Rundung getrennt." },
 ];

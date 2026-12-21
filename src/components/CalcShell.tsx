@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, rentenSchaetzung, stundenlohn, wunschnetto } from "@/lib/calc";
+import { arbeitszeit, bruttoNetto, evalExpr, fmtEUR, fmtNum, mwst, prozentwert, rentenSchaetzung, stundenlohn, teilzeit, urlaubTeilzeit, wunschnetto } from "@/lib/calc";
 
 /** Live-Beispiele für die Startseiten-Karten — aus den echten Rechenfunktionen
     berechnet (keine hartcodierten Zahlen), Standardeingaben der Tools. */
@@ -13,6 +13,14 @@ function liveExample(slug: string): { main: string; sub?: string } | null {
     case "wunschnetto-rechner": {
       const r = wunschnetto({ netto: 2500, steuerklasse: "1", kirchensteuer: 0, kinderlos: false });
       return { main: `2.500 € Wunschnetto → ${fmtEUR(r.brutto)} € brutto nötig`, sub: "Steuerklasse I · amtlicher Programmablaufplan 2026" };
+    }
+    case "teilzeitrechner": {
+      const r = teilzeit({ vollBrutto: 4500, vollStunden: 40, teilStunden: 30, steuerklasse: "1", kirchensteuer: 0, kinderlos: true, jahr: 2026 });
+      return { main: `40 → 30 Std.: ${fmtEUR(r.teil.brutto)} € brutto, ${fmtEUR(r.teil.netto)} € netto`, sub: "Aus 4.500 € Vollzeit, Steuerklasse I" };
+    }
+    case "urlaubsanspruch-teilzeit": {
+      const r = urlaubTeilzeit({ vollTage: 5, teilTage: 3, vollAnspruch: 30, monate: 12 });
+      return { main: `30 Tage Vollzeit → ${fmtNum(r.anspruchJahr, 0)} Tage bei 3 Tagen/Woche`, sub: "Gleiche 6 Wochen wie in Vollzeit" };
     }
     case "prozentrechner":
       return { main: `20 % von 250 € = ${fmtEUR(prozentwert(20, 250))} €`, sub: "Prozentwert, Prozentsatz, Rabatt & Aufschlag" };
@@ -257,6 +265,8 @@ export function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
 const CARD_BADGE: Record<string, string> = {
   "brutto-netto-rechner": "2026",
   "wunschnetto-rechner": "Netto → Brutto",
+  teilzeitrechner: "2026/2027",
+  "urlaubsanspruch-teilzeit": "BUrlG",
   prozentrechner: "Kostenlos",
   "mehrwertsteuer-rechner": "19 % & 7 %",
   arbeitszeitrechner: "Kostenlos",

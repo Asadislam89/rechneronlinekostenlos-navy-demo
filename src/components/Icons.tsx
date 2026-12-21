@@ -80,6 +80,22 @@ export function CalcIcon({ slug, className = "h-8 w-8" }: { slug: string; classN
           <path d="M7 16l7-4 6 2.5L26 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
+    case "teilzeitrechner":
+      return (
+        <svg {...common}>
+          <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="2" />
+          <path d="M16 16V6a10 10 0 0 1 8.7 5L16 16Z" fill="currentColor" opacity="0.55" />
+          <path d="M16 16l6.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case "urlaubsanspruch-teilzeit":
+      return (
+        <svg {...common}>
+          <rect x="5" y="7" width="22" height="19" rx="3" stroke="currentColor" strokeWidth="2" />
+          <path d="M5 13h22M11 4v6M21 4v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M11 21l3 3 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>
