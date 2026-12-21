@@ -58,7 +58,7 @@ export default function Page() {
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-navy-900/75 dark:text-white/75">
             <p><strong>Teilzeit-Brutto = Vollzeit-Brutto × Teilzeitstunden ÷ Vollzeitstunden.</strong> Das Netto kommt aus unserer Brutto-Netto-Berechnung nach dem amtlichen Programmablaufplan 2026 des BMF (2027: Vorschau mit den Sozialabgaben-Werten 2027, Lohnsteuer noch nach PAP 2026).</p>
             <p>Liegt das Teilzeit-Brutto bei höchstens 603 € (2026) bzw. 633 € (2027), ist es ein <strong>Minijob</strong>: keine normalen Arbeitnehmer-Abzüge, der Arbeitgeber zahlt Pauschalen an die Minijob-Zentrale.</p>
-            <p>Zwischen 603,01 € und 2.000 € (2026) gilt der <strong>Übergangsbereich (Midijob)</strong> nach § 20 Abs. 2 und 2a SGB IV. Ihr Sozialbeitrag wird von einer verminderten beitragspflichtigen Einnahme berechnet: BE = [2.000 ÷ (2.000 − G)] × (AE − G), mit G = Minijob-Grenze und AE = Ihr Entgelt. Für den Gesamtbeitrag gilt BE = F × G + ([2.000 ÷ (2.000 − G)] − [G ÷ (2.000 − G)] × F) × (AE − G) mit Faktor F = 0,6619 (2026, amtlich bekannt gegeben) bzw. 0,7683 (2027, Vorschau — amtliche Bekanntgabe durch das BMAS steht noch aus).</p>
+            <p>Zwischen 603,01 € und 2.000 € (2026) gilt der <strong>Übergangsbereich (Midijob)</strong> nach § 20 Abs. 2 und 2a SGB IV. Ihr Sozialbeitrag wird von einer verminderten beitragspflichtigen Einnahme berechnet: BE = [2.000 ÷ (2.000 − G)] × (AE − G), mit G = Minijob-Grenze und AE = Ihr Entgelt. Für den Gesamtbeitrag gilt BE = F × G + ([2.000 ÷ (2.000 − G)] − [G ÷ (2.000 − G)] × F) × (AE − G) mit Faktor F = 0,6619 (2026, amtlich bekannt gegeben) bzw. vorläufig 0,6619 (2027, Vorschau — Wert 2026 fortgeschrieben, amtliche Bekanntgabe durch das BMAS steht noch aus).</p>
             <p>Über 2.000 € fallen die normalen Sozialabgaben auf das volle Brutto an. Verwandte Rechner: <Link href="/rechner/brutto-netto-rechner" className="font-semibold underline">Brutto-Netto-Rechner</Link>, <Link href="/rechner/stundenlohnrechner" className="font-semibold underline">Stundenlohnrechner</Link> und <Link href="/rechner/urlaubsanspruch-teilzeit" className="font-semibold underline">Urlaubsanspruch Teilzeit</Link>.</p>
           </div>
         </section>
@@ -95,7 +95,7 @@ export default function Page() {
             { label: "BMAS-Bekanntmachung: Gesamtbeitragssatz 2026 42,3 %, Faktor F 0,6619 (BAnz AT 18.12.2025 B5)" },
             { label: "BMF — Programmablaufplan 2026 für die Lohnsteuerberechnung" },
           ]}
-          reviewerNote={`Autor: ${SITE.autor}. Geprüft am 21.12.2026. Faktor F 2027 (0,7683) ist eine Vorschau, die amtliche Bekanntgabe steht noch aus. Unverbindliche Berechnung, keine Steuer- oder Rechtsberatung.`}
+          reviewerNote={`Autor: ${SITE.autor}. Geprüft am 21.12.2026. Faktor F 2027 (0,6619) ist eine Vorschau, die amtliche Bekanntgabe steht noch aus. Unverbindliche Berechnung, keine Steuer- oder Rechtsberatung.`}
         />
         <RelatedCalculators currentSlug="teilzeitrechner" slugs={["brutto-netto-rechner", "stundenlohnrechner", "urlaubsanspruch-teilzeit", "arbeitszeitrechner"]} />
       </div>

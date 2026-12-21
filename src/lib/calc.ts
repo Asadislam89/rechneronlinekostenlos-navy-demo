@@ -790,14 +790,14 @@ export function rentenSchaetzung(inp: RentenInput): RentenResult {
  * Übergangsbereich (Midijob), § 20 Abs. 2 und 2a SGB IV:
  * 2026: 603,01–2.000 €, Faktor F 0,6619 (Gesamtbeitragssatz 42,3 %,
  * BMAS-Bekanntmachung BAnz AT 18.12.2025 B5). 2027: 633,01–2.000 €,
- * Faktor F rechnerisch 0,7683 (32,5 % ÷ 42,3 % nach neuem Zähler ab
- * 2027) — amtliche Bekanntgabe durch das BMAS steht noch aus, daher
- * Vorschau. Minijob-Grenze 603 € (2026) / 633 € (2027),
+ * Faktor F 2027 vorläufig 0,6619 als Vorschau (Wert 2026
+ * fortgeschrieben) — amtliche Bekanntgabe durch das BMAS steht noch
+ * aus, daher Vorschau, kein amtlicher Wert 2027. Minijob-Grenze 603 € (2026) / 633 € (2027),
  * Minijob-Zentrale. Lohnsteuer PAP 2026 (2027 Übergangsregelung).
  */
 export const MIDIJOB = {
   2026: { grenze: 603, faktorF: 0.6619, vorschau: false },
-  2027: { grenze: 633, faktorF: 0.7683, vorschau: true },
+  2027: { grenze: 633, faktorF: 0.6619, vorschau: true },
 } as const;
 
 export type Beschaeftigungsart = "minijob" | "midijob" | "normal";
@@ -912,4 +912,122 @@ export function urlaubTeilzeit(inp: UrlaubInput): UrlaubResult {
     teilurlaubExakt,
     teilurlaubGerundet: bruch >= 0.5 ? Math.ceil(teilurlaubExakt) : Math.floor(teilurlaubExakt),
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Calculators 3–8 (Demo 21.12.2026, noindex-Gate bis Claude Green)    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Einkommensteuer: Tarif § 32a EStG 2026 (est2026, geteilte Engine),
+ * Splitting § 32a Abs. 5 (doppelte Steuer auf die Hälfte), Soli
+ * § 3/§ 4 SolZG (Freigrenze 20.350 € / Splitting 40.700 €, 5,5 %,
+ * Milderung 11,9 %), Kirchensteuer 8/9 % der Einkommensteuer
+ * (Kappung je Bundesland nicht eingerechnet). 2027: Tarif 2026 als
+ * Vorschau, amtlicher Tarif 2027 noch nicht bekannt gegeben.
+ */
+export interface EinkommensteuerResult {
+  zve: number; steuer: number; soli: number; kist: number; gesamt: number;
+  durchschnittProzent: number; grenzProzent: number; nettoNachSteuer: number;
+}
+export function einkommensteuer(zve: number, splitting: boolean, kistSatz: 0 | 8 | 9): EinkommensteuerResult {
+  const x = Math.max(0, Math.floor(zve));
+  const steuerBei = (v: number) => splitting ? 2 * est2026(Math.floor(v / 2)) : est2026(v);
+  const steuer = steuerBei(x);
+  const freigrenze = splitting ? 40700 : 20350;
+  const soli = steuer > freigrenze ? Math.min(steuer * 0.055, (steuer - freigrenze) * 0.119) : 0;
+  const kist = steuer * (kistSatz / 100);
+  const gesamt = steuer + soli + kist;
+  return {
+    zve: x, steuer, soli, kist, gesamt,
+    durchschnittProzent: x > 0 ? (gesamt / x) * 100 : 0,
+    grenzProzent: x > 0 ? ((steuerBei(x + 100) - steuer) / 100) * 100 : 0,
+    nettoNachSteuer: x - gesamt,
+  };
+}
+
+/**
+ * Arbeitslosengeld I: § 149 SGB III 60 % / 67 % mit Kind (§ 32 EStG),
+ * Leistungsentgelt § 153 SGB III: Bemessungsentgelt minus 20 %
+ * Sozialversicherungspauschale minus pauschalierte Lohnsteuer und
+ * Soli (hier aus der geteilten PAP-2026-Engine, Modellrechnung —
+ * die Agentur nutzt die Lohnsteuertabelle, kleine Abweichungen
+ * möglich). Bemessung gedeckelt an BBG RV/AV 8.450 € (2026) /
+ * 8.850 € (2027). Voller Monat = 30 Tagessätze (§ 154 SGB III).
+ * 2027 Vorschau (PAP 2026, Übergangsregelung).
+ */
+export interface Alg1Result {
+  bemessung: number; gedeckelt: boolean; svPauschale: number; steuer: number;
+  leistungsentgelt: number; satz: number; algMonat: number; algTag: number;
+}
+export function alg1(bruttoMonat: number, klasse: Steuerklasse, mitKind: boolean, jahr: Rechenjahr): Alg1Result {
+  const bbg = jahr === 2027 ? TAX_2027.bbgRV : TAX_2026.bbgRV;
+  const bemessung = Math.min(Math.max(0, bruttoMonat), bbg);
+  const engine = bruttoNetto({ brutto: bemessung, steuerklasse: klasse, kirchensteuer: 0, kinderlos: false, jahr });
+  const steuer = engine.steuerMonat + engine.soliMonat;
+  const svPauschale = bemessung * 0.2;
+  const leistungsentgelt = Math.max(0, bemessung - svPauschale - steuer);
+  const satz = mitKind ? 0.67 : 0.6;
+  const algMonat = leistungsentgelt * satz;
+  return { bemessung, gedeckelt: bruttoMonat > bbg, svPauschale, steuer, leistungsentgelt, satz, algMonat, algTag: algMonat / 30 };
+}
+
+/**
+ * Krankengeld: § 47 Abs. 1 SGB V — 70 % des Regelentgelts, höchstens
+ * 90 % des Nettoarbeitsentgelts und höchstens das kalendertägliche
+ * Netto. Regelentgelt gedeckelt an kalendertäglicher BBG KV
+ * (5.812,50 €/30 = 193,75 € 2026; 6.375 €/30 = 212,50 € 2027).
+ * Abzüge aus dem Krankengeld: RV 9,3 %, AV 1,3 %, PV 1,8 %
+ * (Abschlag 0,25 Punkte je Kind ab dem 2., max. 4), Kinderlosen-
+ * zuschlag 0,6 % (2026) / 0,9 % (2027, gebilligt) aus 80 % des
+ * begrenzten Regelentgelts. Kein KV-Beitrag (§ 224 SGB V).
+ * Monat = 30 Kalendertage. Modell: festes Monatsgehalt.
+ */
+export interface KrankengeldResult {
+  regelentgeltTag: number; nettoTag: number; bruttoTag: number; grenze: "70" | "90" | "netto";
+  rvTag: number; avTag: number; pvTag: number; auszahlungTag: number; auszahlungMonat: number; bruttoMonat: number;
+}
+export function krankengeld(bruttoMonat: number, nettoMonat: number, kinderlos: boolean, kinder: number, jahr: Rechenjahr): KrankengeldResult {
+  const T = jahr === 2027 ? TAX_2027 : TAX_2026;
+  const regelentgeltTag = Math.min(Math.max(0, bruttoMonat), T.bbgKV) / 30;
+  const nettoTag = Math.max(0, nettoMonat) / 30;
+  const a = regelentgeltTag * 0.7, b = nettoTag * 0.9;
+  const bruttoTag = Math.min(a, b, nettoTag);
+  const grenze = bruttoTag === a ? "70" : bruttoTag === b ? "90" : "netto";
+  const pvSatz = 0.018 - (kinder >= 2 ? Math.min(kinder - 1, 4) * 0.0025 : 0);
+  const pvTag = bruttoTag * pvSatz + (kinderlos && kinder === 0 ? regelentgeltTag * 0.8 * T.pvKinderlos : 0);
+  const rvTag = bruttoTag * T.rvAN, avTag = bruttoTag * T.avAN;
+  const auszahlungTag = bruttoTag - rvTag - avTag - pvTag;
+  return { regelentgeltTag, nettoTag, bruttoTag, grenze, rvTag, avTag, pvTag, auszahlungTag, auszahlungMonat: auszahlungTag * 30, bruttoMonat: bruttoTag * 30 };
+}
+
+/** Dreisatz: a verhält sich zu b wie c zu x (proportional oder umgekehrt). */
+export function dreisatz(a: number, b: number, c: number, umgekehrt: boolean): number | null {
+  if (umgekehrt) return c === 0 ? null : (a * b) / c;
+  return a === 0 ? null : (b * c) / a;
+}
+
+/** Tage zwischen zwei Daten (UTC, ohne Zeitzonen-Fehler). */
+export interface TageResult { differenz: number; inklusiv: number; wochen: number; restTage: number; werktage: number; }
+export function tageZwischen(startISO: string, endISO: string): TageResult | null {
+  const s = Date.parse(`${startISO}T00:00:00Z`), e = Date.parse(`${endISO}T00:00:00Z`);
+  if (!Number.isFinite(s) || !Number.isFinite(e)) return null;
+  const differenz = Math.round((e - s) / 86400000);
+  let werktage = 0;
+  const von = Math.min(s, e), bis = Math.max(s, e);
+  for (let t = von; t <= bis; t += 86400000) {
+    const tag = new Date(t).getUTCDay();
+    if (tag >= 1 && tag <= 5) werktage++;
+  }
+  const abs = Math.abs(differenz);
+  return { differenz, inklusiv: abs + 1, wochen: Math.floor(abs / 7), restTage: abs % 7, werktage };
+}
+
+/** Industrieminuten: 100 Industrieminuten = 60 echte Minuten. */
+export function industrieminuten(minuten: number) {
+  return { industrie: (minuten / 60) * 100, stundenDezimal: minuten / 60 };
+}
+export function minutenAusIndustrie(industrie: number) {
+  const minuten = (industrie / 100) * 60;
+  return { minuten, stundenDezimal: minuten / 60 };
 }

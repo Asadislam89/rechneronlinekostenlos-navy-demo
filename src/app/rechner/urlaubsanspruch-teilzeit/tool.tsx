@@ -70,12 +70,11 @@ export default function UrlaubTool() {
                 <tr><td className="py-1.5 pr-2">Jahresanspruch Teilzeit (exakt)</td><td className="py-1.5 text-right font-semibold">{fmtNum(result.anspruchJahr, 2)} Tage</td></tr>
                 <tr><td className="py-1.5 pr-2">Gesetzlicher Mindesturlaub (§ 3 BUrlG)</td><td className="py-1.5 text-right">{fmtNum(result.gesetzlichMindestens, result.gesetzlichMindestens % 1 === 0 ? 0 : 2)} Tage</td></tr>
                 <tr><td className="py-1.5 pr-2">Teilurlaub für {monate} volle Monate (§ 5 BUrlG)</td><td className="py-1.5 text-right">{fmtNum(result.teilurlaubExakt, 2)} Tage</td></tr>
-                <tr className="font-bold"><td className="py-1.5 pr-2">Teilurlaub gerundet (§ 5 Abs. 2 BUrlG)</td><td className="py-1.5 text-right">{result.teilurlaubGerundet} Tage</td></tr>
+                {monate < 12 && (<tr className="font-bold"><td className="py-1.5 pr-2">Teilurlaub gerundet (§ 5 Abs. 2 BUrlG)</td><td className="py-1.5 text-right">{result.teilurlaubGerundet} Tage</td></tr>)}
               </tbody>
             </table>
             <p className="mt-4 text-xs leading-relaxed text-navy-900/75 dark:text-white/75">
-              Die Rundung ab einem halben Tag gilt nur für den Teilurlaub nach § 5 BUrlG, nicht
-              automatisch für den vollen Jahresanspruch. Unverbindliche Berechnung, keine
+              Der Jahresanspruch wird exakt gezeigt und niemals abgerundet (z. B. 19,20 Tage bleiben 19,20). Die Aufrundung ab einem halben Tag gilt nur für den Teilurlaub nach § 5 Abs. 2 BUrlG. Unverbindliche Berechnung, keine
               Steuer- oder Rechtsberatung.
             </p>
           </>

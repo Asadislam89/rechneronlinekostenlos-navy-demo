@@ -60,7 +60,7 @@ export default function TeilzeitTool() {
       {r.art === "midijob" && r.beArbeitnehmer !== null && (
         <p className="num mt-1 text-xs text-navy-900/75 dark:text-white/75">
           Beitragspflichtige Einnahme (Ihr Anteil): {fmtEUR(r.beArbeitnehmer)} € statt {fmtEUR(r.brutto)} €
-          {r.beGesamt !== null ? ` · gesamt ${fmtEUR(r.beGesamt)} €` : ""} (§ 20 Abs. 2a SGB IV, Faktor F {jahr === 2027 ? "0,7683 Vorschau" : "0,6619"}).
+          {r.beGesamt !== null ? ` · gesamt ${fmtEUR(r.beGesamt)} €` : ""} (§ 20 Abs. 2a SGB IV, Faktor F {jahr === 2027 ? "0,6619 Vorschau (BMAS-Bekanntgabe ausstehend)" : "0,6619"}).
         </p>
       )}
       {r.art === "minijob" && (
@@ -89,7 +89,7 @@ export default function TeilzeitTool() {
           {jahr === 2027 && (
             <p className="mt-2 text-xs text-navy-900/75 dark:text-white/75">
               Vorschau 2027: Minijob-Grenze 633 €, Sozialabgaben-Werte 2027. Lohnsteuer nach
-              Übergangsregelung noch nach PAP 2026, Midijob-Faktor F 0,7683 vorläufig
+              Übergangsregelung noch nach PAP 2026, Midijob-Faktor F 0,6619 als Vorschau (BMAS-Bekanntgabe ausstehend)
               (amtliche Bekanntgabe durch das BMAS steht noch aus).
             </p>
           )}
