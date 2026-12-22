@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Kostenlose Rechner von RechnerOnlineKostenlos per iframe auf der eigenen Website einbinden — Code kopieren und einfügen.",
   alternates: { canonical: `${SITE.url}/einbinden` },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
   ...socialMeta("/einbinden", "Rechner einbinden", "Kostenlose Rechner per iframe auf der eigenen Website einbinden."),
 };
 
@@ -19,7 +19,8 @@ const EMBEDS = [
 ];
 
 function embedCode(slug: string, name: string, height: number) {
-  return `<iframe src="${SITE.url}/rechner/${slug}" title="${name} von RechnerOnlineKostenlos" width="100%" height="${height}" style="border:0;max-width:800px" loading="lazy"></iframe>`;
+  return `<iframe src="${SITE.url}/rechner/${slug}" title="${name} von RechnerOnlineKostenlos" width="100%" height="${height}" style="border:0;max-width:800px" loading="lazy"></iframe>
+<p style="font-size:12px;margin:4px 0 0"><a href="${SITE.url}/rechner/${slug}" target="_blank" rel="noopener">${name} von RechnerOnlineKostenlos</a></p>`;
 }
 
 export default function Page() {
@@ -55,7 +56,7 @@ export default function Page() {
       ))}
       <h2 className="mt-8 text-2xl font-bold">Hinweise</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-navy-900/80 dark:text-white/80">
-        <li>Bitte lassen Sie den Code unverändert, damit der Rechner korrekt geladen wird.</li>
+        <li>Bitte lassen Sie den Code unverändert, damit der Rechner korrekt geladen wird. Die Quellenangabe unter dem Rechner gehört dazu und darf nicht entfernt werden.</li>
         <li>Die Ergebnisse sind unverbindlich und ersetzen keine Steuer- oder Rechtsberatung.</li>
         <li>Fragen zur Einbindung: siehe <Link href="/kontakt" className="font-semibold underline">Kontakt</Link>.</li>
       </ul>
