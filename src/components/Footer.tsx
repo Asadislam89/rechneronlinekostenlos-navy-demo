@@ -33,6 +33,7 @@ export default function Footer() {
             <Link href="/impressum" className="inline-flex min-h-11 items-center hover:text-gold-300">Impressum</Link>
             <Link href="/datenschutzerklaerung" className="inline-flex min-h-11 items-center hover:text-gold-300">Datenschutz</Link>
             <Link href="/kontakt" className="inline-flex min-h-11 items-center hover:text-gold-300">Kontakt</Link>
+            <Link href="/einbinden" className="inline-flex min-h-11 items-center hover:text-gold-300">Rechner einbinden</Link>
             <ResetSettingsButton />
           </p>
         </div>
